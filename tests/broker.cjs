@@ -14,7 +14,7 @@ async function run(){
   const response=await fetch(url,{method:'POST',headers:{Origin:'https://muse.ai'}})
   assert.equal(response.status,403)
   const p=await ctx.newPage()
-  await p.goto('chrome-extension://'+id+'/call.html?tab=999999')
+  await p.goto('chrome-extension://'+id+'/call.html')
   await p.getByText('Unavailable',{exact:true}).waitFor({timeout:4000})
   const result=await p.evaluate(async url=>{const r=await fetch(url,{method:'POST'});return [r.status,(await r.json()).error]},url)
   assert.equal(result[0],403)

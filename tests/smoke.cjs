@@ -1,3 +1,24 @@
+async function panelClient(cdp,origin){
+ const {targetInfos}=await cdp.send('Target.getTargets')
+ const {targetId}=targetInfos.find(t=>t.url===origin+'/call.html')
+ const {sessionId}=await cdp.send('Target.attachToTarget',{targetId,flatten:false})
+ let id=0
+ return async (fn)=>{
+  const seq=++id
+  return new Promise((resolve,reject)=>{
+    const handler=e=>{
+      if(e.sessionId!==sessionId)return
+      const msg=JSON.parse(e.message)
+      if(msg.id!==seq)return
+      cdp.off('Target.receivedMessageFromTarget',handler)
+      if(msg.result?.exceptionDetails||msg.error)reject(Error(JSON.stringify(msg.result?.exceptionDetails||msg.error).slice(0,200)))
+      else resolve(msg.result.result.value)
+    }
+    cdp.on('Target.receivedMessageFromTarget',handler)
+    cdp.send('Target.sendMessageToTarget',{sessionId,message:JSON.stringify({id:seq,method:'Runtime.evaluate',params:{expression:'('+fn.toString()+')()',awaitPromise:true,returnByValue:true}})}).catch(reject)
+  })
+ }
+}
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path').resolve('extension')
@@ -23,50 +44,30 @@ async function run(){
     if(!fixtures[host]) return route.abort()
     return route.fulfill({contentType:'text/html',body:'<style>textarea,div[contenteditable]{width:350px;min-height:50px}</style>'+fixtures[host]+'<button aria-label="Send message" data-testid="send-button" onclick="window.sent=(window.sent||0)+1">Send</button>'})
   })
-  for(const [host] of Object.entries(fixtures)){
-    await p.goto('https://'+host+'/')
-    await p.waitForTimeout(300)
-    const popup=ctx.waitForEvent('page',{timeout:5000})
-    const {width,height}=p.viewportSize()
-    await p.mouse.click(width-48,height-124)
-    const panel=await popup
-    panel.setDefaultTimeout(10000)
-    await panel.waitForLoadState()
-    assert.ok(panel.url().startsWith(origin))
-    await panel.locator('#status').getByText('Standby').waitFor()
-    const field=p.locator('textarea,[contenteditable=true]')
-    const value=()=>field.evaluate(el=>(el.value??el.innerText).trim())
-    await panel.fill('#draft','One & two')
-    await panel.click('#insert')
-    await panel.waitForFunction(()=>document.querySelector('#info').textContent.startsWith('Review and send'))
-    assert.equal(await value(),'One & two')
-    assert.equal(await p.evaluate(()=>window.sent),undefined)
-    await panel.fill('#draft','Another')
-    await panel.click('#insert')
-    await panel.waitForFunction(()=>document.querySelector('#info').textContent.startsWith('Draft preserved'))
-    assert.equal(await value(),'One & two')
-    await field.fill('')
-    const answers=await panel.evaluate(async()=>{
-      const tab=Number(new URLSearchParams(location.search).get('tab'))
-      const msg=data=>chrome.tabs.sendMessage(tab,data)
-      const {session}=await msg({type:'probe'})
-      const command={type:'insert',session,auto:true,text:'Second turn',id:'same-id'}
-      return [await msg(command),await msg(command)]
-    })
-    assert.equal(answers[1],'Already handled.')
-    assert.equal(await p.evaluate(()=>window.sent),1)
-    if(host==='muse.ai'){
-      assert.equal(await p.locator('input').inputValue(),'')
-      await panel.click('summary')
-      await panel.click('#demo')
-      await panel.waitForFunction(()=>['Ready','Error'].includes(document.querySelector('#status').textContent))
-      console.log('Camera:',await panel.innerText('#info'))
-      assert.equal(await panel.innerText('#status'),'Ready')
-      await panel.evaluate(()=>window.track=document.querySelector('video').srcObject.getVideoTracks()[0])
-      await panel.click('#end')
-      assert.equal(await panel.evaluate(()=>window.track.readyState),'ended')
-      // Only in this disposable extension page: replay provider packets and hand motion.
-      await panel.evaluate(async()=>{
+  await p.goto('https://muse.ai/')
+  await p.waitForTimeout(500)
+  const count=ctx.pages().length
+  const {width,height}=p.viewportSize()
+  await p.mouse.click(width-48,height-124)
+  await p.waitForTimeout(900)
+  assert.equal(ctx.pages().length,count)
+  assert.equal(await ctx.serviceWorkers()[0].evaluate(async()=> (await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']})).length),1)
+  const evaluate=await panelClient(cdp,origin)
+  async function wait(fn){
+    for(let i=0;i<100;i++){
+      if(await evaluate(fn))return
+      await p.waitForTimeout(100)
+    }
+    throw Error('Panel timeout: '+fn+' '+await evaluate(()=>document.getElementById('info').textContent))
+  }
+  await wait(()=>document.getElementById('status').textContent==='Preview only')
+  assert.ok(await evaluate(()=>!!document.querySelector('video').srcObject && !document.querySelector('#insert,#auto')))
+  await evaluate(()=>{window.track=document.querySelector('video').srcObject.getVideoTracks()[0];document.getElementById('end').click()})
+  assert.equal(await evaluate(()=>window.track.readyState),'ended')
+  console.log('Docked panel, automatic camera, preview-only state and release OK')
+  const field=p.locator('textarea,[contenteditable=true]')
+  const value=()=>field.evaluate(el=>(el.value??el.innerText).trim())
+  await evaluate(async()=>{
         const {HandLandmarker}=await import('./vision/vision_bundle.mjs')
         let frame=0, turn=0
         HandLandmarker.prototype.detectForVideo=()=>{
@@ -106,27 +107,41 @@ async function run(){
           close(){window.peerClosed=true}
         }
       })
-      await panel.click('#start')
-      await panel.getByText('Ready',{exact:true}).waitFor()
-      for(let i=1;i<=2;i++){
-        await field.fill('')
-        if(i===2) await panel.check('#auto')
-        await panel.evaluate(()=>window.moving=true)
-        await panel.waitForFunction(()=>document.querySelector('#draft').value==='Interim')
-        await panel.waitForTimeout(1000)
-        await panel.evaluate(()=>window.moving=false)
-        await panel.getByText('Ready',{exact:true}).waitFor()
-        assert.equal(await value(),'Signed turn '+i)
-        assert.equal(await p.evaluate(()=>window.sent),i)
+
+  await evaluate(()=>document.getElementById('start').click())
+  await wait(()=>document.getElementById('status').textContent==='Ready')
+  for(let i=1;i<=2;i++){
+    await evaluate(()=>window.moving=true)
+    await wait(()=>document.querySelector('#draft').value==='Interim')
+    await p.waitForTimeout(1000)
+    await evaluate(()=>window.moving=false)
+    await wait(()=>document.getElementById('status').textContent==='Ready')
+    assert.equal(await value(),i===1?'Signed turn 1':'Signed turn 1 Signed turn 2')
+    assert.equal(await p.evaluate(()=>window.sent),undefined)
+  }
+  assert.equal(await p.locator('input').inputValue(),'')
+  await evaluate(()=>document.getElementById('end').click())
+  assert.equal(await evaluate(()=>window.peerClosed),true)
+  console.log('Two Live fixture turns appended to Muse without a send, duplicate final ignored')
+  await evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};document.getElementById('start').click()})
+  await wait(()=>document.getElementById('info').textContent.includes('Camera blocked'))
+  for(const host of Object.keys(fixtures)){
+    await p.goto('https://'+host+'/')
+    await p.waitForTimeout(450)
+    await evaluate(async()=>{
+      const [tab]=await chrome.tabs.query({currentWindow:true,active:true})
+      window.sendDraft=async(id,text)=>{
+        const {session}=await chrome.tabs.sendMessage(tab.id,{type:'probe'})
+        return chrome.tabs.sendMessage(tab.id,{type:'insert',session,id,text})
       }
-      await panel.click('#end')
-      assert.equal(await panel.evaluate(()=>window.peerClosed),true)
-      console.log('Mock Live: two turns, one optional send, duplicate final ignored, peer closed')
-      await panel.evaluate(()=>navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')})
-      await panel.click('#start')
-      await panel.getByText(/Camera blocked/).waitFor()
-    }
-    await panel.close()
+    })
+    await evaluate(()=>sendDraft('first','Test & one'))
+    assert.equal(await value(),'Test & one')
+    assert.equal(await evaluate(()=>sendDraft('first','Test & one')),'Already handled.')
+    await field.fill('My edits')
+    assert.match(await evaluate(()=>sendDraft('next','Another')),/Draft preserved/)
+    assert.equal(await value(),'My edits')
+    assert.equal(await p.evaluate(()=>window.sent),undefined)
     console.log(host,'OK')
   }
  }finally{await ctx.close()}

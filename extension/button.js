@@ -7,7 +7,10 @@ box-shadow:0 6px 22px #4e26854d;cursor:pointer}
 button:hover{background:#734abf}button:focus-visible{outline:4px solid #c5a6ff}
 </style><button aria-label="Open Wave to AI" title="Sign with Wave to AI"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="13" height="14" rx="4"/><path d="M15 10l7-4v12l-7-4z"/></svg></button>`
 shadow.querySelector('button').onclick = event => {
-  if (event.isTrusted) chrome.runtime.sendMessage({type:'open'})
+  if (!event.isTrusted) return
+  chrome.runtime.sendMessage({type:'open'}).then(ok => {
+    if (!ok) shadow.querySelector('button').title = 'Open Wave using the Chrome toolbar'
+  })
 }
 document.documentElement.append(host)
 let session = crypto.randomUUID()
@@ -19,7 +22,7 @@ function checkRoute() {
   }
 }
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (!sender.url?.startsWith(chrome.runtime.getURL('call.html?'))) return
+  if (sender.url !== chrome.runtime.getURL('call.html')) return
   checkRoute()
   if (msg.type === 'probe') reply({site:site[0],ready:!!editor(),session})
   if (msg.type === 'insert' && msg.session === session) {

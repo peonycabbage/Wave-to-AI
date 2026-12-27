@@ -12,3 +12,5 @@ button{background:#7951bd;color:white;font-weight:650;padding:13px 15px;cursor:p
 button:not(:disabled):hover{filter:brightness(.93)}.soft{width:auto;background:#ede4fb;color:#573389;padding:9px 14px}#end{background:#c63853}
 [hidden]{display:none!important}input{width:18px;height:18px;accent-color:#7951bd}.notice,details{margin-top:11px;font-size:12px}summary{cursor:pointer;color:#61429b}details p{margin:9px 0}:focus-visible{outline:3px solid #895dd9;outline-offset:2px}
 @media(max-height:680px){main{padding-block:10px}header{margin-bottom:5px}img{height:48px;width:52px}section{max-height:30vh}#info{min-height:0}textarea{min-height:52px}.line{margin:6px 0}.notice{margin-top:7px}}
+
+#draft{margin-bottom:14px}#status[data-state="Preview only"]{background:#ffedc9;color:#764600}

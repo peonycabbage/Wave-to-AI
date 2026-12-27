@@ -3,7 +3,7 @@ import { createSignDetector } from './detect.js'
 import { FilesetResolver, HandLandmarker } from './vision/vision_bundle.mjs'
 
 const $ = id => document.getElementById(id)
-const tab = Number(new URLSearchParams(location.search).get('tab'))
+let tab, opening = true
 const message = data => chrome.tabs.sendMessage(tab,data,{frameId:0})
 let target, current, busy = false, demoTurn = 0
 function state(name, detail) {
@@ -14,14 +14,15 @@ function state(name, detail) {
 function buttons() {
   $('start').hidden = !!current
   $('end').hidden = !current
-  $('start').disabled = $('demo').disabled = !target?.ready || !!current
-  $('insert').disabled = busy || !target?.ready || !$('draft').value.trim()
+  $('start').disabled = !target?.ready || !!current
+  $('demo').disabled = !target?.ready || (!!current && !current.preview)
 }
 async function probe() {
-  const found = await message({type:'probe'}).catch(()=>null)
+  const [active] = await chrome.tabs.query({active:true,currentWindow:true})
+  const found = active && await chrome.tabs.sendMessage(active.id,{type:'probe'},{frameId:0}).catch(()=>null)
+  tab = active?.id
   if (target && found?.session !== target.session) {
     stop()
-    $('auto').checked = false
     $('draft').value = ''
   }
   target = found
@@ -33,11 +34,14 @@ async function probe() {
     state('Standby','Review and edit each translation in your chat before sending.')
   }
   buttons()
+  if (opening && found?.ready && !document.hidden) {
+    opening = false
+    start(false)
+  }
 }
 function stop(error) {
   const call = current
   current = null
-  $('auto').disabled = false
   if (call) {
     clearTimeout(call.timer)
     call.live?.close()
@@ -46,16 +50,15 @@ function stop(error) {
   }
   $('video').srcObject = null
   $('guide').hidden = false
-  $('auto').checked = false
   buttons()
   state(error ? 'Error':'Standby',error || 'Call ended. Camera off.')
 }
-async function deliver(text, automatic) {
+async function deliver(text) {
   if (busy || !text || !target?.ready) return
   busy = true
   buttons()
   try {
-    const result = await message({type:'insert',session:target.session,id:crypto.randomUUID(),text,auto:automatic})
+    const result = await message({type:'insert',session:target.session,id:crypto.randomUUID(),text})
     $('info').textContent = result || 'Chat changed. Please check the draft.'
   } catch { $('info').textContent = 'Could not reach the chat. Copy your translation manually.' }
   finally { busy = false; buttons() }
@@ -71,10 +74,10 @@ async function finish(call, discard) {
     if (discard) $('draft').value = ''
     if (!discard) {
       $('draft').value = result.text
-      await deliver(result.text, !call.demo && $('auto').checked)
+      await deliver(result.text)
     }
     if (current === call) state('Ready',discard ? 'Short movement ignored. Sign again.' : null)
-  } catch { if (current === call) stop('Translation interrupted. Please reconnect.') }
+  } catch { if (current === call && !call.preview) stop('Translation interrupted. Please reconnect.') }
   finally { call.pending = false }
 }
 function watch(call) {
@@ -107,8 +110,6 @@ function watch(call) {
 async function start(demo) {
   if (current || !target?.ready) return
   const call = current = {demo}
-  $('auto').disabled = demo
-  if (demo) $('auto').checked = false
   $('guide').hidden = true
   document.querySelector('details').open = false
   buttons()
@@ -139,7 +140,13 @@ async function start(demo) {
       call.live = connectRealtime({track,onStatus(status,reason) {
         if (current !== call) return
         if (status === 'ready') ready()
-        else stop(reason || 'Live unavailable. Check the local broker and free allowance.')
+        else {
+          call.preview = true
+          clearTimeout(call.timer)
+          state('Preview only', !reason || /fetch/i.test(reason) ?
+            'Camera on. Live needs the local Wave server and confirmed free Sign-Speak access. No translation is running.' : reason)
+          buttons()
+        }
       }})
     }
   } catch (e) {
@@ -147,11 +154,15 @@ async function start(demo) {
   }
 }
 $('start').onclick = () => start(false)
-$('demo').onclick = () => start(true)
+$('demo').onclick = () => { if (current?.preview) stop(); start(true) }
 $('end').onclick = () => stop()
-$('draft').oninput = buttons
-$('insert').onclick = () => deliver($('draft').value.trim(),false)
 window.addEventListener('pagehide',()=>stop())
-chrome.tabs.onRemoved.addListener(id=>{ if (id === tab) window.close() })
+chrome.tabs.onActivated.addListener(({tabId}) => {
+  if (tabId !== tab) { opening = false; stop(); probe() }
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stop()
+  else probe()
+})
 probe()
 setInterval(probe,1500)

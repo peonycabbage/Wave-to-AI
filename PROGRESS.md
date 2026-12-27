@@ -1,5 +1,11 @@
 # Wave to AI — 2026-12-27
 
+**Current: docked Chrome panel.** Replaces the popup and auto-send controls below. Clicking Wave opens the side panel, starts the camera on a recognized composer and tries Live. No broker configuration is present locally; Preview only keeps the camera on without claiming translation. Final text inserts directly, consecutive turns append only to an untouched Wave draft, and only the user submits on the website. Reload the extension and refresh Muse after updating.
+
+Verified the actual Chrome SIDE_PANEL context, no extra tab/window, simulated camera start, permission denial and release. Two mocked Live turns appended once each in the Muse fixture, left Search untouched and submitted nothing. All four composer fixtures preserved edits. Signed-in Muse and real Live remain unverified.
+
+## Initial milestone (historical)
+
 Private repository: https://github.com/peonycabbage/Wave-to-AI. Independent of Wave-to-Ask, whose feature/android and wave-app-v0.1 refs both matched local 5d01f5c9af3b189aeb790dc818f77b3c20ef53a8 before this project started.
 
 **Implemented:** Unpacked MV3 extension, scoped floating control, isolated camera window, local MediaPipe segmentation, adapted Sign-Speak Live transport and local credential broker, four composer adapters, review-first drafts, optional auto-send, explicit offline sample mode, hang-up and errors. See README for setup and demo.

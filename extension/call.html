@@ -9,9 +9,8 @@
 <span>Frame your face, hands and upper body</span></div></section>
 <p id="info" aria-live="polite"></p>
 <label for="draft">English translation</label>
-<textarea id="draft" rows="2" placeholder="Your signs will appear here…" maxlength="2000"></textarea>
-<div class="line"><label><input id="auto" type="checkbox"> Auto-send</label><button class="soft" id="insert" disabled>Insert draft</button></div>
-<button id="start" disabled>Start signing</button><button id="end" hidden>End call</button>
-<p class="notice">Live sends signing video to Sign-Speak for translation. Only text goes into your chat. No microphone.</p>
+<textarea id="draft" rows="2" readonly placeholder="Your signs will appear here…" maxlength="2000"></textarea>
+<button id="start" disabled>Restart camera</button><button id="end" hidden>End call</button>
+<p class="notice">Sign-Speak processes signing video in Live mode. Text goes directly into your chat for review. No microphone.</p>
 <details><summary>Try locally · no API</summary><p>Demo uses your camera locally and example translations, not real ASL recognition.</p><button id="demo" class="soft" disabled>Start offline demo</button></details>
 </main><script type="module" src="call.js"></script></body></html>
