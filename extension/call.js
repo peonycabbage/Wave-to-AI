@@ -6,6 +6,7 @@ const supported = new Map(chrome.runtime.getManifest().content_scripts[0].matche
 }))
 
 const $ = id => document.getElementById(id)
+let permissionTab, resumeTab, blocked = false
 let tab, opening = true, supportedSite, generation = 0
 const message = data => chrome.tabs.sendMessage(tab,data,{frameId:0})
 let target, current, busy = false, demoTurn = 0
@@ -15,6 +16,7 @@ function state(name, detail) {
   if (detail) $('info').textContent = detail
 }
 function buttons() {
+  $('start').textContent = blocked ? 'Allow camera in Chrome' : 'Restart camera'
   $('start').hidden = !!current
   $('end').hidden = !current
   $('start').disabled = !supportedSite || !!current
@@ -39,6 +41,11 @@ async function probe() {
   }
   tab = active?.id
   supportedSite = site
+  if (tab === permissionTab && permissionTab !== undefined) {
+    state('Permission','Allow camera in the Wave setup tab. Your call stays here.')
+    buttons()
+    return
+  }
   if (!site) {
     if (current) stop()
     $('draft').value = ''
@@ -50,7 +57,8 @@ async function probe() {
   }
   $('site').textContent = target?.site || site
   // Request the camera first. A loading editor or stale content script must not block preview.
-  if (opening && !document.hidden) {
+  if ((opening || resumeTab === tab) && !document.hidden) {
+    resumeTab = undefined
     opening = false
     start(false)
   }
@@ -148,6 +156,7 @@ async function start(demo) {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:600},frameRate:{ideal:15}},audio:false})
     if (current !== call) return stream.getTracks().forEach(t=>t.stop())
+    blocked = false
     call.stream = stream
     const track = stream.getVideoTracks()[0]
     track.onended = () => { if (current === call) stop('Camera disconnected.') }
@@ -189,10 +198,31 @@ async function start(demo) {
       }})
     }
   } catch (e) {
-    if (current === call) stop(e.name === 'NotAllowedError' ? 'Camera blocked. Allow camera access for Wave and retry.' : 'Cannot start camera or tracking: '+e.message)
+    if (current !== call) return
+    blocked = e.name === 'NotAllowedError'
+    stop(blocked ? 'Camera blocked. Select Allow camera in Chrome to give Wave permission.' :
+      e.name === 'NotReadableError' ? 'Camera busy. Close other camera apps and try again.' :
+      e.name === 'NotFoundError' ? 'No camera detected. Connect a webcam and retry.' :
+      'Cannot start camera or tracking: '+e.message)
   }
 }
-$('start').onclick = () => start(false)
+$('start').onclick = async () => {
+  if (!blocked) return start(false)
+  const source = tab
+  const page = await chrome.tabs.create({url:chrome.runtime.getURL('permission.html'),openerTabId:source})
+  permissionTab = page.id
+  probe()
+}
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if (msg.type !== 'camera-granted' || sender.tab?.id !== permissionTab ||
+      sender.url !== chrome.runtime.getURL('permission.html')) return
+  blocked = false
+  resumeTab = sender.tab.openerTabId
+  reply(true)
+})
+chrome.tabs.onRemoved.addListener(id=>{
+  if (id === permissionTab) { permissionTab = undefined; probe() }
+})
 $('demo').onclick = () => { if (current?.preview) stop(); start(true) }
 $('end').onclick = () => stop()
 window.addEventListener('pagehide',()=>stop())

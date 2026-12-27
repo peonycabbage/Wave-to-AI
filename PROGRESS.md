@@ -1,5 +1,8 @@
 # Wave to AI — 2026-12-27
 
+**0.1.2 camera permission recovery:** Reproduced a blocked sidebar request while camera permission remained at prompt in isolated Chrome without automatic approval. Added an explicit Allow camera in Chrome fallback. Test with simulated camera verified permission tab closure, return to the original chat and active video, plus mocked multi-turn insertion and cleanup. The local broker was still listening. Actual user-side error, physical camera approval and Live transcription remain unconfirmed; no new Live requests made.
+
+
 **Live setup:** The camera-only issue had a confirmed configuration blocker: the broker was offline and this checkout had no local settings. Detected the unpacked extension ID and started the loopback broker with the owner-authorized Sign-Speak key in memory only, limited to one session attempt (--once). No permanent key copied. Confirmed listener and anonymous rejection; an isolated mock verified wrong-origin rejection and a second attempt denied even after cooldown. The process is temporary; a future launch still requires server-side configuration and confirmed free access. Real signing and Muse insertion remain pending the user's check.
 
 **0.1.1 camera fix:** Preview starts on panel open for an approved site without waiting for a chat editor or Live broker. The broker and hand tracking wait for the editor. Exact host access matches the four existing content-script sites; no global tabs permission. Chrome fixture verified a live simulated camera track before the Muse editor existed and the same track after it appeared. Real signed-in Muse, webcam permission and Sign-Speak access still require device verification.

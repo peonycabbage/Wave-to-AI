@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Wave to AI",
   "description": "Your favourite AI. Your language. Sign in ASL and review translated English in your chat.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minimum_chrome_version": "116",
   "action": {
     "default_title": "Wave to AI"

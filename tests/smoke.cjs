@@ -132,6 +132,15 @@ async function run(){
   console.log('Two Live fixture turns appended to Muse without a send, duplicate final ignored')
   await evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};document.getElementById('start').click()})
   await wait(()=>document.getElementById('info').textContent.includes('Camera blocked'))
+  assert.equal(await evaluate(()=>document.getElementById('start').textContent),'Allow camera in Chrome')
+  const setup=ctx.waitForEvent('page',{timeout:5000})
+  await evaluate(()=>{delete navigator.mediaDevices.getUserMedia; document.getElementById('start').click()})
+  const grant=await setup
+  assert.ok(grant.url().endsWith('/permission.html'))
+  await wait(()=>document.querySelector('video').srcObject?.getVideoTracks()[0]?.readyState==='live')
+  assert.equal(grant.isClosed(),true)
+  await evaluate(()=>document.getElementById('end').click())
+  console.log('Permission recovery returned to the original chat with a live camera track')
   for(const host of Object.keys(fixtures)){
     await p.goto('https://'+host+'/')
     await p.waitForTimeout(450)
