@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wave to AI</title><link rel="stylesheet" href="call.css"></head>
+<body><main>
+<header><img src="mascot.svg" alt=""><div><h1>wave <span>to AI</span></h1><p>Your favourite AI. Your language.</p></div></header>
+<div class="line"><strong id="site">Find a chat</strong><span id="status" role="status">Connecting</span></div>
+<section><video id="video" muted playsinline autoplay aria-label="Mirrored webcam preview"></video>
+<div id="guide"><svg width="100" height="86" viewBox="0 0 100 86" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 22V6h17M78 6h17v16M5 64v16h17m56 0h17V64"/><circle cx="50" cy="31" r="15"/><path d="M21 71q4-20 29-20t29 20"/></svg>
+<span>Frame your face, hands and upper body</span></div></section>
+<p id="info" aria-live="polite"></p>
+<label for="draft">English translation</label>
+<textarea id="draft" rows="2" placeholder="Your signs will appear here…" maxlength="2000"></textarea>
+<div class="line"><label><input id="auto" type="checkbox"> Auto-send</label><button class="soft" id="insert" disabled>Insert draft</button></div>
+<button id="start" disabled>Start signing</button><button id="end" hidden>End call</button>
+<p class="notice">Live sends signing video to Sign-Speak for translation. Only text goes into your chat. No microphone.</p>
+<details><summary>Try locally · no API</summary><p>Demo uses your camera locally and example translations, not real ASL recognition.</p><button id="demo" class="soft" disabled>Start offline demo</button></details>
+</main><script type="module" src="call.js"></script></body></html>

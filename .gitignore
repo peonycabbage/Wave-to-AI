@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+*.webm
+*.mp4
+*.pem
+*.key
+*.zip
+.DS_Store
+test-results/

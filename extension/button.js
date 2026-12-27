@@ -1,0 +1,29 @@
+const host = document.createElement('div')
+const shadow = host.attachShadow({mode:'closed'})
+shadow.innerHTML = `<style>
+button{position:fixed;bottom:96px;right:20px;z-index:2147483646;display:grid;place-items:center;
+background:#8861d0;color:white;border:2px solid #fff9;border-radius:50%;width:56px;height:56px;
+box-shadow:0 6px 22px #4e26854d;cursor:pointer}
+button:hover{background:#734abf}button:focus-visible{outline:4px solid #c5a6ff}
+</style><button aria-label="Open Wave to AI" title="Sign with Wave to AI"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="13" height="14" rx="4"/><path d="M15 10l7-4v12l-7-4z"/></svg></button>`
+shadow.querySelector('button').onclick = event => {
+  if (event.isTrusted) chrome.runtime.sendMessage({type:'open'})
+}
+document.documentElement.append(host)
+let session = crypto.randomUUID()
+let route = location.pathname
+function checkRoute() {
+  if (route !== location.pathname) {
+    route = location.pathname
+    session = crypto.randomUUID()
+  }
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!sender.url?.startsWith(chrome.runtime.getURL('call.html?'))) return
+  checkRoute()
+  if (msg.type === 'probe') reply({site:site[0],ready:!!editor(),session})
+  if (msg.type === 'insert' && msg.session === session) {
+    insert(msg).then(reply, () => reply('Could not insert. Copy the translation below.'))
+    return true
+  }
+})
