@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { mintRealtimeSession } from './mint.mjs'
 const { EXTENSION_ID, SIGN_SPEAK_API_KEY, FREE_LIVE_CONFIRMED } = process.env
+const limit = process.argv.includes('--once') ? 1 : 3
 let next = 0, used = 0
 createServer(async (req,res) => {
   res.setHeader('Cache-Control','no-store')
@@ -9,7 +10,7 @@ createServer(async (req,res) => {
     req.headers.host !== '127.0.0.1:8791' || req.url !== '/session' || req.method !== 'POST')
     return error(403,'Check the extension ID in the local server settings.')
   if (!SIGN_SPEAK_API_KEY || FREE_LIVE_CONFIRMED !== 'yes') return error(403,'Live is off. Verify free quota before enabling it.')
-  if (Date.now() < next || used >= 3) return error(429,'Local session limit reached. No automatic retries.')
+  if (Date.now() < next || used >= limit) return error(429,'Local session limit reached. No automatic retries.')
   next = Date.now() + 30000
   used++
   const controller = new AbortController()

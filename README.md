@@ -14,7 +14,7 @@ A Chrome Manifest V3 extension for signing in ASL to an existing AI chat. Your a
 Only enable if your existing Sign-Speak plan explicitly covers Live with **no paid overage**. If unsure, stay in offline demo. No credentials are included.
 
 - Use Node 22+ and copy `.env.example` to `.env` in the repository root. Set EXTENSION_ID from Chrome's extensions page, SIGN_SPEAK_API_KEY on the backend only, and FREE_LIVE_CONFIRMED=yes only after verifying the allowance.
-- Run `node --env-file=.env server/start.mjs` locally. Never publish this server. It binds to 127.0.0.1:8791, checks the extension origin, and permits at most three session attempts per process, spaced 30 seconds apart. This local guard is not a provider billing cap.
+- Run `node --env-file=.env server/start.mjs` locally. Never publish this server. It binds to 127.0.0.1:8791, checks the extension origin, and permits at most three session attempts per process, spaced 30 seconds apart. Append --once to allow only one session attempt. This local guard is not a provider billing cap.
 - Open Wave with the local broker running. If the panel was already open, end the call and choose **Restart camera**. Wait for Ready. Sign, pause, review, then sign again after Ready. Each utterance ends after ~1.75 s of stillness or 20 seconds. Lighting, framing and movement affect detection. No paid fallback or automatic reconnect.
 - Final English translations go directly into the chat textbox. Consecutive turns append while the Wave draft is unchanged. Wave never clicks Send. Review, edit and submit on the site. Websites may process drafts before submission.
 
