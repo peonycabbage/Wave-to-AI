@@ -46,6 +46,7 @@ async function run(){
   })
   await p.goto('https://muse.ai/')
   await p.waitForTimeout(500)
+  await p.evaluate(()=>{window.delayed=document.querySelector('textarea');window.delayed.remove()})
   const count=ctx.pages().length
   const {width,height}=p.viewportSize()
   await p.mouse.click(width-48,height-124)
@@ -60,7 +61,13 @@ async function run(){
     }
     throw Error('Panel timeout: '+fn+' '+await evaluate(()=>document.getElementById('info').textContent))
   }
+  await wait(()=>document.querySelector('video').srcObject?.getVideoTracks()[0]?.readyState==='live')
+  assert.equal(await p.locator('textarea').count(),0)
+  await evaluate(()=>{ window.firstTrack=document.querySelector('video').srcObject.getVideoTracks()[0] })
+  await p.evaluate(()=>document.body.append(window.delayed))
   await wait(()=>document.getElementById('status').textContent==='Preview only')
+  assert.ok(await evaluate(()=>window.firstTrack===document.querySelector('video').srcObject.getVideoTracks()[0]))
+  console.log('Camera started before Muse editor; same track after reconnect')
   assert.ok(await evaluate(()=>!!document.querySelector('video').srcObject && !document.querySelector('#insert,#auto')))
   await evaluate(()=>{window.track=document.querySelector('video').srcObject.getVideoTracks()[0];document.getElementById('end').click()})
   assert.equal(await evaluate(()=>window.track.readyState),'ended')

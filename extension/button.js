@@ -22,7 +22,7 @@ function checkRoute() {
   }
 }
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.url !== chrome.runtime.getURL('call.html')) return
+  if (sender.id !== chrome.runtime.id || (sender.url && sender.url.split(/[?#]/)[0] !== chrome.runtime.getURL('call.html'))) return
   checkRoute()
   if (msg.type === 'probe') reply({site:site[0],ready:!!editor(),session})
   if (msg.type === 'insert' && msg.session === session) {

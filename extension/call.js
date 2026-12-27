@@ -1,9 +1,12 @@
 import { connectRealtime } from './live.js'
 import { createSignDetector } from './detect.js'
-import { FilesetResolver, HandLandmarker } from './vision/vision_bundle.mjs'
+const supported = new Map(chrome.runtime.getManifest().content_scripts[0].matches.map(pattern => {
+  const url = new URL(pattern)
+  return [url.origin, url.hostname]
+}))
 
 const $ = id => document.getElementById(id)
-let tab, opening = true
+let tab, opening = true, supportedSite, generation = 0
 const message = data => chrome.tabs.sendMessage(tab,data,{frameId:0})
 let target, current, busy = false, demoTurn = 0
 function state(name, detail) {
@@ -14,35 +17,63 @@ function state(name, detail) {
 function buttons() {
   $('start').hidden = !!current
   $('end').hidden = !current
-  $('start').disabled = !target?.ready || !!current
+  $('start').disabled = !supportedSite || !!current
   $('demo').disabled = !target?.ready || (!!current && !current.preview)
 }
 async function probe() {
+  const request = ++generation
   const [active] = await chrome.tabs.query({active:true,currentWindow:true})
-  const found = active && await chrome.tabs.sendMessage(active.id,{type:'probe'},{frameId:0}).catch(()=>null)
+  if (request !== generation) return
+  let site = active?.url && supported.get(new URL(active.url).origin)
+  // Chrome can withhold tab URLs even when the approved content script is active.
+  if (!site && active && !active.url) {
+    const linked = await chrome.tabs.sendMessage(active.id,{type:'probe'},{frameId:0}).catch(()=>null)
+    if (request !== generation) return
+    site = linked?.site
+  }
+  if (tab !== undefined && tab !== active?.id) {
+    stop()
+    opening = false
+    target = null
+    $('draft').value = ''
+  }
   tab = active?.id
-  if (target && found?.session !== target.session) {
+  supportedSite = site
+  if (!site) {
+    if (current) stop()
+    $('draft').value = ''
+    target = null
+    $('site').textContent = 'Wave to AI'
+    state('Unavailable','Open Muse, ChatGPT, Gemini or Claude and click Wave there.')
+    buttons()
+    return
+  }
+  $('site').textContent = target?.site || site
+  // Request the camera first. A loading editor or stale content script must not block preview.
+  if (opening && !document.hidden) {
+    opening = false
+    start(false)
+  }
+  const found = await message({type:'probe'}).catch(()=>null)
+  if (request !== generation) return
+  if (target && found && found.session !== target.session) {
     stop()
     $('draft').value = ''
   }
   target = found
-  $('site').textContent = found?.site || 'Wave to AI'
-  if (!found?.ready) {
-    if (current) stop()
-    state('Unavailable',found ? 'Open a conversation with an editable message field.' : 'Open Muse, ChatGPT, Gemini or Claude and click Wave there.')
-  } else if ($('status').textContent === 'Unavailable' || !current && $('status').textContent === 'Connecting') {
-    state('Standby','Review and edit each translation in your chat before sending.')
-  }
+  if (found) $('site').textContent = found.site
+  if (current?.waiting && found?.ready) current.waiting()
+  else if (current?.waiting) state('Camera on', found ?
+    'Waiting for the chat textbox. Open your conversation.' :
+    'Refresh the chat tab to reconnect Wave. The camera preview is local.')
+  else if (!current && $('status').textContent === 'Unavailable') state('Standby','Click Restart camera to sign.')
   buttons()
-  if (opening && found?.ready && !document.hidden) {
-    opening = false
-    start(false)
-  }
 }
 function stop(error) {
   const call = current
   current = null
   if (call) {
+    call.waiting?.()
     clearTimeout(call.timer)
     call.live?.close()
     call.stream?.getTracks().forEach(track=>track.stop())
@@ -108,7 +139,7 @@ function watch(call) {
   frame()
 }
 async function start(demo) {
-  if (current || !target?.ready) return
+  if (current || !supportedSite) return
   const call = current = {demo}
   $('guide').hidden = true
   document.querySelector('details').open = false
@@ -122,6 +153,14 @@ async function start(demo) {
     track.onended = () => { if (current === call) stop('Camera disconnected.') }
     $('video').srcObject = stream
     await $('video').play()
+    if (current !== call) return
+    if (!target?.ready) {
+      state('Camera on','Waiting for the chat textbox. Refresh your chat tab if needed.')
+      await new Promise(resolve => { call.waiting = resolve })
+      call.waiting = null
+      if (current !== call) return
+    }
+    const { FilesetResolver, HandLandmarker } = await import('./vision/vision_bundle.mjs')
     const vision = await FilesetResolver.forVisionTasks(chrome.runtime.getURL('vision'))
     const tracker = await HandLandmarker.createFromOptions(vision,{
       baseOptions:{modelAssetPath:chrome.runtime.getURL('vision/hand_landmarker.task'),delegate:'CPU'},
@@ -158,7 +197,7 @@ $('demo').onclick = () => { if (current?.preview) stop(); start(true) }
 $('end').onclick = () => stop()
 window.addEventListener('pagehide',()=>stop())
 chrome.tabs.onActivated.addListener(({tabId}) => {
-  if (tabId !== tab) { opening = false; stop(); probe() }
+  if (tabId !== tab) probe()
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stop()

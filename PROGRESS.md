@@ -1,5 +1,7 @@
 # Wave to AI — 2026-12-27
 
+**0.1.1 camera fix:** Preview starts on panel open for an approved site without waiting for a chat editor or Live broker. The broker and hand tracking wait for the editor. Exact host access matches the four existing content-script sites; no global tabs permission. Chrome fixture verified a live simulated camera track before the Muse editor existed and the same track after it appeared. Real signed-in Muse, webcam permission and Sign-Speak access still require device verification.
+
 **Current: docked Chrome panel.** Replaces the popup and auto-send controls below. Clicking Wave opens the side panel, starts the camera on a recognized composer and tries Live. No broker configuration is present locally; Preview only keeps the camera on without claiming translation. Final text inserts directly, consecutive turns append only to an untouched Wave draft, and only the user submits on the website. Reload the extension and refresh Muse after updating.
 
 Verified the actual Chrome SIDE_PANEL context, no extra tab/window, simulated camera start, permission denial and release. Two mocked Live turns appended once each in the Muse fixture, left Search untouched and submitted nothing. All four composer fixtures preserved edits. Signed-in Muse and real Live remain unverified.

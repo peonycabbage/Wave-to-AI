@@ -7,7 +7,7 @@ const sites = {
 }
 const site = sites[location.hostname]
 function unique(selector) {
-  const matches = [...document.querySelectorAll(selector)].filter(el => el.checkVisibility() &&
+  const matches = [...document.querySelectorAll(selector)].filter(el => (el.checkVisibility?.() ?? true) &&
     el.getClientRects().length && !el.disabled && !el.readOnly && el.getAttribute('aria-disabled') !== 'true')
   return matches.length === 1 ? matches[0] : null
 }
