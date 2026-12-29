@@ -1,3 +1,6 @@
+## 0.2.4 - Signed-in ChatGPT composer
+Owner diagnostic: responsive adapter replied false; one visible editable labelled ProseMirror had no prompt ID and matched no selector. Accept uniquely identified Ask ChatGPT / Ask anything editors without requiring a form or ID. Chrome fixtures passed offline signed review insertion, same-track return to Muse, duplicate/disabled field rejection, SPA replacement and all four adapters. Post-update signed-in verification pending. No live messages or translation calls.
+
 ## Composer handoff during admission
 Chrome 0.2.3 extension trace: early ChatGPT probes had no listener, then the real signed-out mobile composer replied ready. Switching before provider admission could overwrite Connecting with a waiting notice and consume the switch too early. Notify the panel on adapter load and reconcile readiness at admission. Verified in headed Chrome with offline provider, synthetic camera and Muse fixture to real ChatGPT and back: Connecting, Ready, visible unsent review draft (cleared), same track on return. Direct ChatGPT probe succeeded. Four-site smoke passed. Signed-in Muse round trip and persistent failure in the original profile not verified. No trace data retained.
 

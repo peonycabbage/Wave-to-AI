@@ -24,7 +24,7 @@ const assert=require('node:assert/strict')
 const path=require('node:path').resolve('extension')
 const fixtures={
   'muse.ai':'<input placeholder="Search"><textarea placeholder="Message"></textarea>',
-  'chatgpt.com':'<input placeholder="Search"><footer><textarea id="mobile-composer-prompt" name="prompt"></textarea></footer>',
+  'chatgpt.com':'<input placeholder="Search"><footer><div class="ProseMirror" contenteditable="true" aria-label="Ask ChatGPT"></div></footer>',
   'gemini.google.com':'<rich-textarea><div class="ql-editor" contenteditable="true"></div></rich-textarea>',
   'claude.ai':'<div class="ProseMirror" contenteditable="true"></div>'
 }
@@ -276,6 +276,17 @@ async function run(){
         return chrome.tabs.sendMessage(tab.id,{type:'probe'})
       })
       const before=await probe()
+      assert.equal(before.ready,true)
+      const box=markup=>p.evaluate(html=>{document.querySelector('footer').innerHTML=html},markup)
+      const prompt='<div class="ProseMirror" contenteditable="true" data-placeholder="Ask anything"></div>'
+      await box(prompt+prompt)
+      assert.equal((await probe()).ready,false)
+      await box(prompt.replace('true','false'))
+      assert.equal((await probe()).ready,false)
+      await box(prompt)
+      assert.equal((await probe()).ready,true)
+      await box('<textarea id="mobile-composer-prompt" name="prompt"></textarea>')
+      assert.equal((await probe()).ready,true)
       await p.evaluate(()=>{
         history.pushState({},'','/c/fixture')
         document.querySelector('footer').replaceChildren()

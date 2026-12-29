@@ -4,19 +4,24 @@ const sites = {
   'chatgpt.com': ['ChatGPT', [
     ':is(textarea,[contenteditable="true"],[contenteditable="plaintext-only"]):is(#prompt-textarea,#mobile-composer-prompt)',
     ':is(footer,[role="contentinfo"],form[data-type="unified-composer"]) textarea[name="prompt"]',
-    'form[data-type="unified-composer"] .ProseMirror[contenteditable="true"]'
+    'form[data-type="unified-composer"] .ProseMirror[contenteditable="true"]',
+    // Signed-in home can expose only a labelled ProseMirror, without a prompt ID.
+    ...['Ask ChatGPT','Ask anything'].map(label =>
+      `div.ProseMirror:is([aria-label*="${label}" i],[placeholder*="${label}" i],[data-placeholder*="${label}" i])`)
   ].join(',')],
   'gemini.google.com': ['Gemini', 'rich-textarea .ql-editor[contenteditable="true"],.ql-editor[aria-label*="prompt" i]'],
   'claude.ai': ['Claude', '[data-testid="chat-input"][contenteditable="true"],div.ProseMirror[contenteditable="true"]']
 }
 const site = sites[location.hostname]
-function unique(selector) {
-  const matches = [...document.querySelectorAll(selector)].filter(el => (el.checkVisibility?.() ?? true) &&
+function unique(selector, accept = () => true) {
+  const matches = [...document.querySelectorAll(selector)].filter(el => accept(el) && (el.checkVisibility?.() ?? true) &&
     el.getClientRects().length && !el.disabled && !el.readOnly && el.getAttribute('aria-disabled') !== 'true')
   return matches.length === 1 ? matches[0] : null
 }
 function editor() {
   if (!site) return null
+  if (site[0] === 'ChatGPT') return unique(site[1], el =>
+    !el.closest('[inert],[aria-hidden="true"]') && (el instanceof HTMLTextAreaElement || el.isContentEditable))
   const exact = unique(site[1])
   if (exact || site[0] !== 'Muse') return exact
   // Muse may render Message as a sibling overlay rather than a placeholder.
