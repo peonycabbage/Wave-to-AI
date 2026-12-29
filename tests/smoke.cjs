@@ -163,6 +163,18 @@ async function run(){
       document.querySelector('#mode').value==='live' && document.documentElement.dataset.theme==='mint' && track.readyState==='live' &&
       track===document.querySelector('video').srcObject.getVideoTracks()[0] && !window.peerClosed
   }),true)
+  const switchChat=async()=>{
+    const opened=ctx.waitForEvent('page',{timeout:5000})
+    await evaluate(()=>document.querySelector('#shortcuts a[href="https://chatgpt.com/"]').click())
+    const chat=await opened
+    await wait(()=>document.querySelector('#site').textContent==='ChatGPT' && document.querySelector('#status').textContent==='Ready to sign')
+    assert.ok(await evaluate(()=>window.firstTrack===document.querySelector('video').srcObject?.getVideoTracks()[0] && window.firstTrack.readyState==='live'))
+    await p.bringToFront()
+    await wait(()=>document.querySelector('#site').textContent==='Muse' && document.querySelector('#status').textContent==='Ready to sign')
+    await chat.close()
+  }
+  await switchChat()
+  assert.ok(await evaluate(()=>!window.peerClosed))
   for(let i=1;i<=3;i++){
     if(i===3)await evaluate(()=>document.querySelector('#review').click())
     await evaluate(()=>window.moving=true)
@@ -182,6 +194,7 @@ async function run(){
     mode.dispatchEvent(new Event('change'))
   })
   await wait(()=>document.querySelector('#activeMode').textContent.includes('Batch'))
+  await switchChat()
   assert.equal(await welcomeVisible(),false)
   await p.waitForTimeout(1200)
   assert.equal(await evaluate(()=>window.uploads||0),0)

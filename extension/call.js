@@ -44,15 +44,20 @@ async function probe() {
   const request = ++generation
   const [active] = await chrome.tabs.query({active:true,currentWindow:true})
   if (request !== generation) return
-  let site = active?.url && supported.get(new URL(active.url).origin)
+  const url = active?.pendingUrl || active?.url
+  let site = url && supported.get(new URL(url).origin)
   // Chrome can withhold tab URLs even when the approved content script is active.
-  if (!site && active && !active.url) {
+  if (!site && active && !url) {
     const linked = await chrome.tabs.sendMessage(active.id,{type:'probe'},{frameId:0}).catch(()=>null)
     if (request !== generation) return
     site = linked?.site
   }
   if (tab !== undefined && tab !== active?.id) {
-    stop()
+    // Keep capture and the provider, never the previous chat destination.
+    if (current) {
+      current.destination = null
+      current.switching = true
+    }
     opening = false
     target = null
     $('subtitle').textContent = ''
@@ -98,6 +103,13 @@ async function probe() {
   }
   target = found
   if (found) { repaired = undefined; $('site').textContent = found.site }
+  if (current?.switching && !current.preview) {
+    if (!found?.ready) state('Camera on','Waiting for the new chat textbox.')
+    else {
+      current.switching = false
+      if (current.admitted && !current.turn && !current.pending && !busy) state('Ready','Sign naturally, then pause for a translation.')
+    }
+  }
   if (current?.waiting && found?.ready) current.waiting()
   else if (current?.waiting) state('Camera on', found ?
     'Waiting for the chat textbox. Open your conversation.' :
@@ -183,7 +195,7 @@ function watch(call) {
         call.last = video.currentTime
         const now = performance.now()
         const event = detector.update(call.tracker.detectForVideo(video,now).landmarks,now,call.interim && now-call.interim >= 350)
-        if (event === 'start' && !call.turn) {
+        if (event === 'start' && !call.turn && target?.ready && !call.switching) {
           call.interim = 0
           call.turn = call.translator.start(text => {
             if (current !== call) return
@@ -307,7 +319,11 @@ $('end').onclick = () => {
 }
 window.addEventListener('pagehide',()=>stop())
 chrome.tabs.onActivated.addListener(({tabId}) => {
-  if (tabId !== tab) probe()
+  if (tabId !== tab) {
+    target = null
+    if (current) current.destination = null
+    probe()
+  }
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stop()

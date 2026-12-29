@@ -1,3 +1,6 @@
+## Supported chat switching
+Chrome fixtures switched Muse to ChatGPT and back via a shortcut and tab activation in Live and Batch, retaining the same video track and Live peer. Old destinations are invalidated; new turns require a ready editor. Subsequent turns and End call passed. No provider calls; real signed-in transitions unverified.
+
 # Signing shortcuts and larger subtitles
 
 Live is selected on panel launch and after End call; Batch is now a per-call choice. During calls the four idle links reappear as compact shortcuts under Review. Mock Chrome smoke passed: subtitle sizing and updates, shortcut visibility and link parity, Batch selection and Live reset, review and automatic submission on fixtures. No provider calls.
