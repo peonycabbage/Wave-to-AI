@@ -2,13 +2,13 @@
 
 # Wave at AI
 
-**Your favourite AI. Your language.** ? Powered by Sign-Speak IRIS 5
+**Your favourite AI. Your language.** · Powered by Sign-Speak IRIS 5
 
 Wave at AI brings American Sign Language (ASL) into the AI chat you already use. Sign in a Chrome side panel, see English subtitles and choose whether to review the text or send it automatically. The website answers in your existing conversation. Wave does not run a separate conversational model.
 
-> **Download Wave at AI ? release candidate, not yet published.** [Release status](https://github.com/peonycabbage/Wave-to-AI/releases) ? [Installation](#install-the-judge-edition) ? [Run locally](docs/development.md)
+> **Download Wave at AI - release candidate, not yet published.** [Release status](https://github.com/peonycabbage/Wave-to-AI/releases) · [Installation](#install-the-judge-edition) · [Run locally](docs/development.md)
 >
-> The hosted broker is for hackathon evaluation only. Access is scheduled to expire on **6 January 2027 at 12:00 UTC** and depends on remaining trial and provider credits. Live connectivity is verified; hosted signing remains unverified. Hosted Batch is disabled pending confirmation of the free allowance.
+> The hosted broker is for hackathon evaluation only. Access is scheduled to expire on **6 January 2027 at 12:00 UTC** and depends on remaining trial and provider credits. Live is the default. Live admission and a short ASL clip through hosted Batch are verified. Multi-turn signing with a physical camera on the hosted build remains unverified.
 
 ## Hackathon demo
 
@@ -85,7 +85,7 @@ The server holds the permanent Sign-Speak key and judge authentication secrets. 
 
 ## Development and acknowledgements
 
-[Developer setup, tests and Docker](docs/development.md) ? [Verification record](PROGRESS.md) ? [Third-party notices](NOTICE.md)
+[Developer setup, tests and Docker](docs/development.md) · [Verification record](PROGRESS.md) · [Third-party notices](NOTICE.md)
 
 Built for the Sign-Speak hackathon with IRIS 5, MediaPipe and FFmpeg. The original Wave mascot and adapted components are credited in the notices. AI-assisted development and testing used OpenAI Codex. The project is independent of the supported AI sites. Agent mode and signing avatars are not included.
 
