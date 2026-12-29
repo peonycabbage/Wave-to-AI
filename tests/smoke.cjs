@@ -72,6 +72,11 @@ async function run(){
     }
     throw Error('Panel timeout: '+fn+' '+await evaluate(()=>document.getElementById('info').textContent))
   }
+  const cameraLabel=()=>evaluate(()=>document.getElementById('start').textContent)
+  await wait(()=>!document.getElementById('start').disabled)
+  assert.equal(await cameraLabel(),'Start camera')
+  assert.ok(await evaluate(()=>!document.querySelector('video').srcObject))
+  await evaluate(()=>document.getElementById('start').click())
   await wait(()=>document.querySelector('video').srcObject?.getVideoTracks()[0]?.readyState==='live')
   assert.equal(await p.locator('textarea').count(),0)
   await evaluate(()=>{
@@ -92,7 +97,7 @@ async function run(){
   assert.equal(await evaluate(()=>document.getElementById('start').textContent),'Reconnect Live')
   assert.ok(await evaluate(()=>!!document.querySelector('video').srcObject && !document.querySelector('#insert,#auto')))
   await evaluate(()=>{window.track=document.querySelector('video').srcObject.getVideoTracks()[0]})
-  console.log('Docked panel, automatic camera, preview-only state and release OK')
+  console.log('Docked panel, explicit camera start, preview-only state and release OK')
   const field=p.locator('textarea,[contenteditable=true]')
   const value=()=>field.evaluate(el=>(el.value??el.innerText).trim())
   await evaluate(async()=>{
@@ -253,8 +258,14 @@ async function run(){
   assert.ok(grant.url().endsWith('/permission.html'))
   await wait(()=>document.querySelector('video').srcObject?.getVideoTracks()[0]?.readyState==='live')
   assert.equal(grant.isClosed(),true)
+  assert.ok(await evaluate(()=>!document.getElementById('end').hidden))
+  await evaluate(()=>document.querySelector('video').srcObject.getVideoTracks()[0].dispatchEvent(new Event('ended')))
+  assert.equal(await cameraLabel(),'Restart camera')
+  await evaluate(()=>document.getElementById('start').click())
+  await wait(()=>document.querySelector('video').srcObject?.getVideoTracks()[0]?.readyState==='live')
   await evaluate(()=>document.getElementById('end').click())
   assert.equal(await welcomeVisible(),true)
+  assert.equal(await cameraLabel(),'Start camera')
   console.log('Permission recovery returned to the original chat with a live camera track')
   for(const host of Object.keys(fixtures)){
     await p.goto('https://'+host+'/')

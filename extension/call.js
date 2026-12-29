@@ -21,7 +21,7 @@ mode.onchange = () => {
 $('review').checked = localStorage.getItem('review') === 'true'
 $('review').onchange = () => localStorage.setItem('review',String($('review').checked))
 let permissionTab, resumeTab, blocked = false
-let repaired, tab, opening = true, supportedSite, generation = 0
+let repaired, tab, interrupted = false, supportedSite, generation = 0
 const message = data => chrome.tabs.sendMessage(tab,data,{frameId:0})
 let target, current, busy = false
 function state(name, detail) {
@@ -34,7 +34,7 @@ function buttons() {
   $('welcome').hidden = !!current
   $('shortcuts').hidden = !current
   mode.disabled = !!(busy || current?.turn || current?.pending)
-  $('start').textContent = blocked ? 'Allow camera in Chrome' : 'Restart camera'
+  $('start').textContent = blocked ? 'Allow camera in Chrome' : interrupted ? 'Restart camera' : 'Start camera'
   if (current?.preview) $('start').textContent = 'Reconnect '+current.pipeline
   $('start').hidden = !!current && !current.preview
   $('end').hidden = !current
@@ -58,7 +58,6 @@ async function probe() {
       current.destination = null
       current.switching = true
     }
-    opening = false
     target = null
     $('subtitle').textContent = ''
   }
@@ -79,10 +78,9 @@ async function probe() {
     return
   }
   $('site').textContent = target?.site || site
-  // Request the camera first. A loading editor or stale content script must not block preview.
-  if ((opening || resumeTab === tab) && !document.hidden) {
+  // Only resume a permission request initiated by Start camera.
+  if (resumeTab !== undefined && resumeTab === tab && !document.hidden) {
     resumeTab = undefined
-    opening = false
     start()
   }
   let found = await message({type:'probe'}).catch(()=>null)
@@ -116,10 +114,11 @@ async function probe() {
   else if (current?.waiting) state('Camera on', found ?
     'Waiting for the chat textbox. Open your conversation.' :
     'Chat link missing. Allow Wave access to this site, then end and restart the call.')
-  else if (!current && $('status').textContent === 'Unavailable') state('Standby','Click Restart camera to sign.')
+  else if (!current && $('status').textContent === 'Unavailable') state('Standby','Click Start camera to sign.')
   buttons()
 }
-function stop(error) {
+function stop(error, cameraFailure = false) {
+  interrupted = cameraFailure
   const call = current
   current = null
   if (call) {
@@ -234,10 +233,10 @@ async function start() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:600},frameRate:{ideal:15}},audio:false})
     if (current !== call) return stream.getTracks().forEach(t=>t.stop())
-    blocked = false
+    interrupted = blocked = false
     call.stream = stream
     const track = stream.getVideoTracks()[0]
-    track.onended = () => { if (current === call) stop('Camera disconnected.') }
+    track.onended = () => { if (current === call) stop('Camera disconnected.', true) }
     $('video').srcObject = stream
     await $('video').play()
     if (current !== call) return
@@ -292,11 +291,11 @@ async function start() {
     connect()
   } catch (e) {
     if (current !== call) return
-    blocked = e.name === 'NotAllowedError'
+    blocked = !call.stream && e.name === 'NotAllowedError'
     stop(blocked ? 'Camera blocked. Select Allow camera in Chrome to give Wave permission.' :
       e.name === 'NotReadableError' ? 'Camera busy. Close other camera apps and try again.' :
       e.name === 'NotFoundError' ? 'No camera detected. Connect a webcam and retry.' :
-      'Cannot start camera or tracking: '+e.message)
+      'Cannot start camera or tracking: '+e.message, !blocked && !call.stream)
   }
 }
 $('start').onclick = async () => {

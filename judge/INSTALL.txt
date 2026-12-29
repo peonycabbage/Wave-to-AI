@@ -8,7 +8,7 @@ Wave at AI | Your favourite AI. Your language.
 6. Pin Wave at AI in the Extensions menu and open it.
 7. Enter the judge code supplied separately. Press Enter or Get started.
 8. Choose Muse, ChatGPT, Gemini or Claude. Sign in to your chosen site if needed.
-   Open Wave on the chat, allow camera access and wait for Ready to sign.
+   Open Wave on the chat, select Start camera, allow camera access and wait for Ready to sign.
    Frame your hands, face and upper body. Sign in ASL, pause and wait for Ready.
 
 Start with an empty composer. Final translations send automatically, including

@@ -6,7 +6,7 @@
 
 Wave at AI brings American Sign Language (ASL) into the AI chat you already use. Sign in a Chrome side panel, see English subtitles and choose whether to review the text or send it automatically. The website answers in your existing conversation. Wave does not run a separate conversational model.
 
-> **Download Wave at AI - release candidate, not yet published.** [Release status](https://github.com/peonycabbage/Wave-to-AI/releases) · [Installation](#install-the-judge-edition) · [Run locally](docs/development.md)
+> **Download Wave at AI - 0.3.1 release candidate, not yet published.** [Release status](https://github.com/peonycabbage/Wave-to-AI/releases) · [Installation](#install-the-judge-edition) · [Run locally](docs/development.md)
 >
 > The hosted broker is for hackathon evaluation only. Access is scheduled to expire on **6 January 2027 at 12:00 UTC** and depends on remaining trial and provider credits. Live is the default. Live admission and a short ASL clip through hosted Batch are verified. Multi-turn signing with a physical camera on the hosted build remains unverified.
 
@@ -22,8 +22,8 @@ Wave at AI brings American Sign Language (ASL) into the AI chat you already use.
 2. Open desktop Google Chrome and enter `chrome://extensions` in the address bar.
 3. Turn on **Developer mode**, click **Load unpacked**, then select the extracted **extension** folder containing **manifest.json**. Keep the folder in place.
 4. Pin **Wave at AI** from the Extensions menu. Open it and enter the judge code supplied privately. Select **Get started** or press Enter.
-5. Choose an assistant below and sign in to that site if needed. Open Wave on the chat, allow camera access and wait for **Ready to sign**.
-6. Start with an empty message box. Frame your face, upper body and hands. Sign naturally, pause and wait for the next ready status. **End call** releases the camera.
+5. Choose an assistant below and sign in to that site if needed. Open Wave on the chat, select Start camera, allow camera access and wait for **Ready to sign**.
+6. Start with an empty message box. Frame your face, upper body and hands. Sign naturally, pause and wait for the next ready status. **End call** releases the camera. Opening the panel alone never starts capture. **Restart camera** is for camera failures only.
 
 No local server, personal API key, Git, Node or FFmpeg installation is needed for the hosted edition.
 
@@ -89,4 +89,4 @@ The server holds the permanent Sign-Speak key and judge authentication secrets. 
 
 Built for the Sign-Speak hackathon with IRIS 5, MediaPipe and FFmpeg. The original Wave mascot and adapted components are credited in the notices. AI-assisted development and testing used OpenAI Codex. The project is independent of the supported AI sites. Agent mode and signing avatars are not included.
 
-**Licence:** project licence pending owner approval. Third-party licences remain in force; no ownership of Sign-Speak services, MediaPipe models or external platforms is claimed.
+**Licence:** original Wave source code is licensed under [Apache 2.0](LICENSE). See [third-party notices](NOTICE.md); model redistribution clearance remains pending. Third-party licences remain in force; no ownership of Sign-Speak services, MediaPipe models or external platforms is claimed.

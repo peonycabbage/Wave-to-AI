@@ -14,7 +14,6 @@ const id=createHash('sha256').update(Buffer.from(key,'base64')).digest('hex').sl
   .replace(/./g,c=>String.fromCharCode(97+parseInt(c,16)))
 const manifest=JSON.parse(read('extension/manifest.json'))
 manifest.key=key
-manifest.version='0.3.0'
 manifest.host_permissions=manifest.host_permissions.map(p=>p==='http://127.0.0.1/*'?origin+'/*':p)
 manifest.content_security_policy.extension_pages=manifest.content_security_policy.extension_pages.replace('http://127.0.0.1:8791',origin)
 const output=resolve(preview?'test-results':'dist')
@@ -34,8 +33,9 @@ try {
   if(!html.includes('<main hidden>')||!html.includes('src="entry.js"'))throw Error('Missing access screen')
   writeFileSync(dest+'call.html',html)
   writeFileSync(root+'/INSTALL.txt',(preview?'OFFLINE TEST ONLY - NOT FOR DISTRIBUTION\n':'')+read('judge/INSTALL.txt'))
+  writeFileSync(root+'/LICENSE',read('LICENSE'))
   writeFileSync(root+'/NOTICE.md',read('NOTICE.md'))
-  execFileSync(process.platform==='win32'?'tar.exe':'bsdtar',['-a','-cf',zip,'extension','INSTALL.txt','NOTICE.md'],{cwd:root})
+  execFileSync(process.platform==='win32'?'tar.exe':'bsdtar',['-a','-cf',zip,'extension','INSTALL.txt','NOTICE.md','LICENSE'],{cwd:root})
   writeFileSync(output+'/Wave-at-AI.zip',readFileSync(zip))
   console.log(preview?'Offline preview':'Judge build',origin,'EXTENSION_ID='+id)
 } finally {rmSync(root,{recursive:true,force:true})}

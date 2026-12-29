@@ -1,3 +1,9 @@
+## 2026-12-29 | Private release candidate 0.3.1
+
+- Opening Wave no longer requests camera access. Start camera initiates capture; the permission setup tab resumes the request. End call returns to Start camera; only capture failures or disconnection show Restart camera.
+- Fresh headless Chrome, extracted judge ZIP, virtual webcam: verified idle, Chrome permission denial and grant via DevTools, automatic recovery, track interruption, restart and release. Mocked auth persistence/revocation, Live default, Batch, review, auto-send and four site fixtures passed. No new provider calls. Physical permission prompt, genuine multi-turn hosted Live and current signed-in website compatibility remain unverified.
+- Apache 2.0 for original source only. Public release blocked pending explicit redistribution terms for Google's Hand Landmarker float16/1 task; SDK terms alone are insufficient. History and ZIP credential scan identified only public attribution addresses in vendor notices. SHA-256: ac6e6a6e9f58b5b75c9d9fb48bef9630ca61e6499487cacaffe2f022fc012e94.
+
 ## 2026-12-29 | Private release candidate 0.3.0
 
 **Not cleared for publication.** Deployed the server-only Docker context from cfa7180 to https://wave-at-ai-production.up.railway.app (one service; no volume, PC or WSL dependency in the hosted transport). Railway reports successful build, verified GitHub-linked trial account, unrestricted service and no payment method. Real Sign-Speak Live admission in packaged Chrome took 5.686 seconds. No signing video sent for that test. Configured expiry 2027-01-06 12:00 UTC. No access code or API key in source.
