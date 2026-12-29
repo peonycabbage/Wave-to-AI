@@ -1,3 +1,7 @@
+## Separate demo branch | Prerecorded ASL preview
+
+Settings > Prerecorded ASL demo plays a local MP4 or WebM, unmirrored, outside active calls. Closing Settings releases the clip. No upload, translation or submission. Tested playback and cleanup in fresh Chrome with a generated WebM and mocked authentication; no personal clip used. Not included in v0.3.1.
+
 ## 2026-12-29 | 0.3.1 redistribution check resolved
 
 Google's web setup guide points directly to the Apache-2.0 LiteRT Community Hand Landmarker Full repository. Downloaded revision 74806d5014cdd5bd6ce94a80a0e4e93ae4cf2f9b matched the bundled task byte for byte. One historical model blob (0d53faf3786146e95c5bc010c48029ff16b7fa59); see NOTICE.md for source, licence and digest. ZIP rebuilt with attribution and public installation instructions; use the release digest instead of the earlier draft digest below. No changes to camera or translation code. Judge authentication remains required.

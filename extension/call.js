@@ -30,7 +30,40 @@ function state(name, detail) {
   $('status').dataset.state = name
   if (detail != null) $('info').textContent = detail
 }
+const demo = $('demo'), playback = $('playback'), clip = $('clip')
+const feedback = demo.querySelector('[role=status]')
+function clearDemo() {
+  if (playback.hasAttribute('src')) {
+    URL.revokeObjectURL(playback.src)
+    playback.removeAttribute('src')
+    playback.load()
+  }
+  playback.parentElement.hidden = true
+  clip.value = ''
+  feedback.textContent = ''
+}
+clip.onchange = () => {
+  const file = clip.files[0]
+  clearDemo()
+  if (!file || current) return
+  if (!['video/mp4','video/webm'].includes(file.type)) {
+    feedback.textContent = 'Choose an MP4 or WebM video.'
+    return
+  }
+  playback.parentElement.hidden = false
+  playback.src = URL.createObjectURL(file)
+}
+playback.onerror = () => {
+  clearDemo()
+  feedback.textContent = 'Chrome could not play this clip. Try another MP4 or WebM.'
+}
+demo.ontoggle = () => { if (!demo.open) clearDemo() }
+$('themes').addEventListener('close',clearDemo)
+window.addEventListener('pagehide',clearDemo)
+
 function buttons() {
+  demo.hidden = !!current
+  if (current && playback.hasAttribute('src')) clearDemo()
   $('welcome').hidden = !!current
   $('shortcuts').hidden = !current
   mode.disabled = !!(busy || current?.turn || current?.pending)

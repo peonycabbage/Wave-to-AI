@@ -72,3 +72,6 @@ main > label:has(#review){margin-bottom:.35rem;color:var(--ink)}
 #shortcuts .platforms{grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}
 #shortcuts a{flex-direction:column;justify-content:center;gap:.12rem;padding:.38rem 0;font-size:.875rem;border-radius:.7rem}
 @media(max-width:19rem){#shortcuts .platforms{grid-template-columns:repeat(2,minmax(0,1fr))}#shortcuts a{flex-direction:row;gap:.35rem}}
+
+#clip{width:100%;height:auto;margin:.5rem 0}
+#playback{transform:none}

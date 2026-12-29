@@ -74,6 +74,32 @@ async function run(){
          assert.equal(await page.locator('main').isVisible(),false)
        }else{
          await page.locator('main').waitFor()
+         if(stage==='fresh'){
+           await page.click('#settings')
+           await page.click('#demo summary')
+           const bytes=await page.evaluate(async()=>{
+             const canvas=document.createElement('canvas')
+             const stream=canvas.captureStream(10)
+             const recorder=new MediaRecorder(stream,{mimeType:'video/webm'})
+             const data=new Promise(resolve=>recorder.ondataavailable=e=>resolve(e.data))
+             recorder.start()
+             for(let i=0;i<8;i++){
+               canvas.getContext('2d').fillRect(i*10,0,10,100)
+               stream.getVideoTracks()[0].requestFrame()
+               await new Promise(resolve=>setTimeout(resolve,90))
+             }
+             recorder.stop()
+             stream.getTracks().forEach(track=>track.stop())
+             return Array.from(new Uint8Array(await (await data).arrayBuffer()))
+           })
+           assert.ok(bytes.length>100,'Expected a recorded WebM fixture')
+           await page.setInputFiles('#clip',{name:'fixture.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)})
+           await page.evaluate(()=>document.querySelector('#playback').play())
+           await page.click('#themes button[aria-label="Close settings"]')
+           await page.waitForFunction(()=>!document.querySelector('#playback').hasAttribute('src'))
+           assert.equal(await page.inputValue('#clip'),'')
+           assert.equal(await page.evaluate(()=>document.querySelector('#video').srcObject),null)
+         }
          assert.equal(await page.evaluate(async()=> (await (await import('./broker.js')).broker('/health',{})).status),204)
        }
        console.log(stage,'passed')

@@ -7,6 +7,13 @@
 <dialog id="themes" aria-labelledby="theme-title"><form method="dialog">
 <div class="line"><h2 id="theme-title">Settings</h2><button class="soft" aria-label="Close settings">Done</button></div>
 <h3>Theme</h3><div id="choices"></div>
+<details id="demo">
+<summary>Prerecorded ASL demo</summary>
+<p>Local playback only. No camera, upload, recognition or chat submission.</p>
+<label>ASL video <input id="clip" type="file" accept="video/mp4,video/webm"></label>
+<section hidden><video id="playback" controls muted playsinline aria-label="Prerecorded ASL"></video></section>
+<p role="status"></p>
+</details>
 <details><summary>Privacy</summary>
 <p>Wave uses your camera, never your microphone. Hand movement is detected on your device. During Live signing, video is sent to Sign-Speak for translation, not to the AI website. Batch keeps a short rolling video buffer in memory while waiting for signs. Unused clips are discarded. The local broker converts each recorded clip to MP4, deletes temporary files and uploads it to Sign-Speak.</p>
 <p>The website receives translated text in its message box and may process drafts before you send them. Turn on review to send messages yourself.</p>
