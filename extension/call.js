@@ -54,7 +54,7 @@ async function probe() {
     stop()
     opening = false
     target = null
-    $('draft').value = ''
+    $('subtitle').textContent = ''
   }
   tab = active?.id
   supportedSite = site
@@ -65,7 +65,7 @@ async function probe() {
   }
   if (!site) {
     if (current) stop()
-    $('draft').value = ''
+    $('subtitle').textContent = ''
     target = null
     $('site').textContent = 'Wave at AI'
     state('Unavailable','Open Muse, ChatGPT, Gemini or Claude and click Wave there.')
@@ -93,7 +93,7 @@ async function probe() {
   if (target && found && found.session !== target.session) {
     // A first send may change the URL from a new chat to its thread.
 
-    $('draft').value = ''
+    $('subtitle').textContent = ''
   }
   target = found
   if (found) { repaired = undefined; $('site').textContent = found.site }
@@ -161,11 +161,11 @@ async function finish(call,lastMovement) {
     performance.measure('Wave movement to boundary',{start:lastMovement,end:boundary})
     if (result.stopped) performance.measure('Wave stop to final',{start:boundary,end:result.received})
     if (call.pipeline === 'Batch' && !result.text) {
-      $('draft').value = ''
+      $('subtitle').textContent = ''
       state('Ready','No translation \u2014 ready to sign again')
       return
     }
-    $('draft').value = result.text
+    $('subtitle').textContent = result.text
     $('info').textContent = ''
     const review = result.text && await deliver(call,result.text,result.received)
     if (current === call && !call.preview) state(review ? 'Ready for review' : 'Ready',null)
@@ -187,7 +187,7 @@ function watch(call) {
           call.turn = call.translator.start(text => {
             if (current !== call) return
             call.interim = text ? performance.now() : 0
-            $('draft').value = text
+            $('subtitle').textContent = text
           }, () => {
             if (current !== call || !call.turn) return
             detector.end()
@@ -214,7 +214,7 @@ async function start() {
   localStorage.setItem('translationMode',mode.value)
   const call = current = {}
   $('guide').hidden = true
-  $('draft').value = ''
+  $('subtitle').textContent = ''
   buttons()
   state('Connecting','Allow camera access, then keep both hands in frame.')
   try {

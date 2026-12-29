@@ -54,6 +54,10 @@ async function run(){
   assert.equal(ctx.pages().length,count)
   assert.equal(await ctx.serviceWorkers()[0].evaluate(async()=> (await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']})).length),1)
   const evaluate=await panelClient(cdp,origin)
+  assert.ok(await evaluate(()=>!document.querySelector('textarea') &&
+    document.querySelector('section + #subtitle[aria-live="polite"]') &&
+    document.querySelector('main > :last-child').id==='settings' &&
+    document.querySelector('#start').nextElementSibling.nextElementSibling.id==='welcome'))
   const welcomeVisible=()=>evaluate(()=>document.querySelector('#welcome').getClientRects().length>0)
   async function wait(fn){
     for(let i=0;i<150;i++){
@@ -156,7 +160,7 @@ async function run(){
   for(let i=1;i<=3;i++){
     if(i===3)await evaluate(()=>document.querySelector('#review').click())
     await evaluate(()=>window.moving=true)
-    await wait(()=>document.querySelector('#draft').value==='Interim')
+    await wait(()=>document.querySelector('#subtitle').textContent==='Interim')
     assert.equal(await p.evaluate(()=>window.sent||0),i-1)
     await p.waitForTimeout(i===1?100:1000)
     await evaluate(()=>window.moving=false)

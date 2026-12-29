@@ -3,7 +3,7 @@
 <title>Wave at AI</title><link rel="stylesheet" href="call.css"><script defer src="theme.js"></script></head>
 <body><main>
 <header><img src="mascot.svg" alt=""><div><h1>Wave <span>at AI</span></h1><p>Your favourite AI. Your language.</p></div>
-<button id="settings" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="themes"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button></header>
+</header>
 <dialog id="themes" aria-labelledby="theme-title"><form method="dialog">
 <div class="line"><h2 id="theme-title">Settings</h2><button class="soft" aria-label="Close settings">Done</button></div>
 <h3>Theme</h3><div id="choices"></div>
@@ -12,6 +12,7 @@
 <p>The website receives translated text in its message box and may process drafts before you send them. Turn on review to send messages yourself.</p>
 <p>Wave does not save recordings or transcripts. Your theme and review preference stay in Chrome. End call stops the camera.</p></details>
 </form></dialog>
+<button id="start" disabled>Restart camera</button><button id="end" hidden>End call</button>
 <div id="welcome">
 <nav aria-labelledby="ai-title"><h2 id="ai-title">Choose your AI</h2>
 <div class="platforms">
@@ -38,10 +39,9 @@
 <section><video id="video" muted playsinline autoplay aria-label="Mirrored webcam preview"></video>
 <div id="guide"><svg width="100" height="86" viewBox="0 0 100 86" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 22V6h17M78 6h17v16M5 64v16h17m56 0h17V64"/><circle cx="50" cy="31" r="15"/><path d="M21 71q4-20 29-20t29 20"/></svg>
 <span>Frame your face, hands and upper body</span></div></section>
+<p id="subtitle" lang="en" aria-live="polite" aria-atomic="true"></p>
 <p id="info" aria-live="polite"></p>
-<label for="draft">English translation</label>
-<textarea id="draft" rows="2" readonly placeholder="Your signs will appear here…" maxlength="2000"></textarea>
 <label><input id="review" type="checkbox"> Review before sending</label>
-<button id="start" disabled>Restart camera</button><button id="end" hidden>End call</button>
 <p class="notice">Camera only. Powered by Sign-Speak.</p>
+<button id="settings" aria-haspopup="dialog" aria-controls="themes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2.9 3-1.4 2.3.8 2 2 .6v3l-2.6.6-1 1.8.9 2-3 2.4-2-1.5-2 .5-.8 2h-3l-.6-2.5-2-.9-2 .9-2.6-3 1.4-2-.7-2L1 13v-3l2.5-.6 1-2-.9-2 3-2.4 2 1.4 1.4-.5Z"/><circle cx="12" cy="12" r="3.5"/></svg>Settings</button>
 </main><script type="module" src="call.js"></script></body></html>

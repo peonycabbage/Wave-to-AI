@@ -1,3 +1,7 @@
+# Compact panel - 2026-12-29
+
+Camera controls precede the idle guide. Settings moved to the footer; wrapping English subtitles replace the read-only field. Mocked Chrome smoke passed (Live, Batch, review, auto-send, permission recovery, four composer fixtures). Chrome layout checks at 280x400, 320x480 and 360x540 showed visible controls and no horizontal overflow in idle and active layouts with long active subtitles. No provider calls or new site permissions. WhatsApp Web is untested and unsupported.
+
 # Wave at AI - Quick Start | 2026-12-29
 
 Idle panel shows platform links and signing instructions. Chrome smoke tests with mocked providers verified link destinations and new-tab targets, hidden welcome during preview-only, Live and Batch, restoration on hang-up, and four site fixtures. No live requests. Textareas and contenteditable editors remain scoped to supported hosts; arbitrary sites are not supported. Live default and stored selection unchanged.
