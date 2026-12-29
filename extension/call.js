@@ -13,9 +13,9 @@ const providers = {
   live: {name:'Live', connect:connectRealtime},
   batch: {name:'Batch', connect:connectBatch}
 }
-mode.value = localStorage.getItem('translationMode') ?? 'live'
+mode.value = 'live'
+$('shortcuts').append(document.querySelector('#welcome .platforms').cloneNode(true))
 mode.onchange = () => {
-  localStorage.setItem('translationMode',mode.value)
   current?.reconnect?.()
 }
 $('review').checked = localStorage.getItem('review') === 'true'
@@ -32,6 +32,7 @@ function state(name, detail) {
 }
 function buttons() {
   $('welcome').hidden = !!current
+  $('shortcuts').hidden = !current
   mode.disabled = !!(busy || current?.turn || current?.pending)
   $('start').textContent = blocked ? 'Allow camera in Chrome' : 'Restart camera'
   if (current?.preview) $('start').textContent = 'Reconnect '+current.pipeline
@@ -211,7 +212,6 @@ function watch(call) {
 async function start() {
   if (current || !supportedSite) return
   repaired = undefined
-  localStorage.setItem('translationMode',mode.value)
   const call = current = {}
   $('guide').hidden = true
   $('subtitle').textContent = ''
@@ -301,7 +301,10 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
 chrome.tabs.onRemoved.addListener(id=>{
   if (id === permissionTab) { permissionTab = undefined; probe() }
 })
-$('end').onclick = () => stop()
+$('end').onclick = () => {
+  stop()
+  mode.value = 'live'
+}
 window.addEventListener('pagehide',()=>stop())
 chrome.tabs.onActivated.addListener(({tabId}) => {
   if (tabId !== tab) probe()

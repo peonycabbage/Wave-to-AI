@@ -1,3 +1,7 @@
+# Signing shortcuts and larger subtitles
+
+Live is selected on panel launch and after End call; Batch is now a per-call choice. During calls the four idle links reappear as compact shortcuts under Review. Mock Chrome smoke passed: subtitle sizing and updates, shortcut visibility and link parity, Batch selection and Live reset, review and automatic submission on fixtures. No provider calls.
+
 # Compact panel - 2026-12-29
 
 Camera controls precede the idle guide. Settings moved to the footer; wrapping English subtitles replace the read-only field. Mocked Chrome smoke passed (Live, Batch, review, auto-send, permission recovery, four composer fixtures). Chrome layout checks at 280x400, 320x480 and 360x540 showed visible controls and no horizontal overflow in idle and active layouts with long active subtitles. No provider calls or new site permissions. WhatsApp Web is untested and unsupported.

@@ -58,7 +58,13 @@ async function run(){
     document.querySelector('section + #subtitle[aria-live="polite"]') &&
     document.querySelector('main > :last-child').id==='settings' &&
     document.querySelector('#start').nextElementSibling.nextElementSibling.id==='welcome'))
-  const welcomeVisible=()=>evaluate(()=>document.querySelector('#welcome').getClientRects().length>0)
+  const welcomeVisible=async()=>{
+    const [idle,shortcuts]=await evaluate(()=>['welcome','shortcuts'].map(id=>document.getElementById(id).getClientRects().length>0))
+    assert.equal(shortcuts,!idle)
+    return idle
+  }
+  assert.ok(await evaluate(()=>parseFloat(getComputedStyle(document.querySelector('#subtitle')).fontSize)>19 &&
+    document.querySelector('#shortcuts .platforms').isEqualNode(document.querySelector('#welcome .platforms'))))
   async function wait(fn){
     for(let i=0;i<150;i++){
       if(await evaluate(fn))return
@@ -154,7 +160,7 @@ async function run(){
     document.querySelector('input[value=mint]').click()
     document.querySelector('dialog button').click()
     return document.querySelector('#activeMode').textContent.includes('Live') &&
-      localStorage.getItem('translationMode')==='live' && document.documentElement.dataset.theme==='mint' && track.readyState==='live' &&
+      document.querySelector('#mode').value==='live' && document.documentElement.dataset.theme==='mint' && track.readyState==='live' &&
       track===document.querySelector('video').srcObject.getVideoTracks()[0] && !window.peerClosed
   }),true)
   for(let i=1;i<=3;i++){
@@ -200,9 +206,10 @@ async function run(){
     assert.equal(await evaluate(()=>document.querySelector('video').srcObject.getVideoTracks()[0]===window.firstTrack),true)
   }
   console.log('Batch: empty, success, failed job, success on same camera')
-  await evaluate(()=>localStorage.removeItem('translationMode'))
+  assert.equal(await evaluate(()=>document.querySelector('#mode').value),'batch')
   await evaluate(()=>document.getElementById('end').click())
   assert.equal(await welcomeVisible(),true)
+  assert.equal(await evaluate(()=>document.querySelector('#mode').value),'live')
   assert.deepEqual(await evaluate(()=>Array.from(document.querySelectorAll('#welcome a'),a=>[a.textContent,a.href,a.target])),[
     ['Muse','https://muse.ai/','_blank'],['ChatGPT','https://chatgpt.com/','_blank'],
     ['Gemini','https://gemini.google.com/','_blank'],['Claude','https://claude.ai/','_blank']
