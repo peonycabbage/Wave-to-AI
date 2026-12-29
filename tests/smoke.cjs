@@ -24,7 +24,7 @@ const assert=require('node:assert/strict')
 const path=require('node:path').resolve('extension')
 const fixtures={
   'muse.ai':'<input placeholder="Search"><textarea placeholder="Message"></textarea>',
-  'chatgpt.com':'<div id="prompt-textarea" contenteditable="true"></div>',
+  'chatgpt.com':'<input placeholder="Search"><footer><textarea id="mobile-composer-prompt" name="prompt"></textarea></footer>',
   'gemini.google.com':'<rich-textarea><div class="ql-editor" contenteditable="true"></div></rich-textarea>',
   'claude.ai':'<div class="ProseMirror" contenteditable="true"></div>'
 }
@@ -42,7 +42,7 @@ async function run(){
   await ctx.route('https://**',route=>{
     const host=new URL(route.request().url()).hostname
     if(!fixtures[host]) return route.abort()
-    return route.fulfill({contentType:'text/html',body:'<style>textarea,div[contenteditable]{width:350px;min-height:50px}</style>'+fixtures[host]+'<button aria-label="Send message" data-testid="send-button" onclick="window.sent=(window.sent||0)+1;const e=document.querySelector(&quot;textarea,[contenteditable=true]&quot;);(window.messages??=[]).push(e.value??e.innerText);if(e.tagName===&quot;TEXTAREA&quot;)e.value=&quot;&quot;;else e.textContent=&quot;&quot;">Send</button>'})
+    return route.fulfill({contentType:'text/html',body:'<style>textarea,div[contenteditable]{width:350px;min-height:50px}</style>'+fixtures[host]+'<button aria-label="Send message" type="submit" '+(host==='chatgpt.com'?'':'data-testid="send-button"')+' onclick="window.sent=(window.sent||0)+1;const e=document.querySelector(&quot;textarea,[contenteditable=true]&quot;);(window.messages??=[]).push(e.value??e.innerText);if(e.tagName===&quot;TEXTAREA&quot;)e.value=&quot;&quot;;else e.textContent=&quot;&quot;">Send</button>'})
   })
   await p.goto('https://muse.ai/')
   await p.waitForTimeout(500)
@@ -260,6 +260,22 @@ async function run(){
     await evaluate(()=>sendDraft('first','Test & one'))
     assert.equal(await value(),'Test & one')
     assert.equal(await evaluate(()=>sendDraft('first','Test & one')),'Already handled.')
+    if(host==='chatgpt.com'){
+      const probe=()=>evaluate(async()=>{
+        const [tab]=await chrome.tabs.query({currentWindow:true,active:true})
+        return chrome.tabs.sendMessage(tab.id,{type:'probe'})
+      })
+      const before=await probe()
+      await p.evaluate(()=>{
+        history.pushState({},'','/c/fixture')
+        document.querySelector('footer').replaceChildren()
+      })
+      assert.equal((await probe()).ready,false)
+      await p.evaluate(()=>document.querySelector('footer').innerHTML='<div id="prompt-textarea" contenteditable="true"></div>')
+      const after=await probe()
+      assert.ok(after.ready && after.session!==before.session)
+      assert.equal(await p.locator('input').inputValue(),'')
+    }
     await field.fill('My edits')
     assert.equal(await evaluate(()=>sendDraft('next','Another')),'Ready for review')
     assert.equal(await value(),'My edits Another')

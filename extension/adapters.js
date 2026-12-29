@@ -1,7 +1,11 @@
 // Isolated content-script world. Never inspect chat history.
 const sites = {
   'muse.ai': ['Muse', 'textarea[placeholder="Message" i], [contenteditable="true"]:has(> p[data-placeholder="Message" i]), [contenteditable="true"]:is([data-placeholder="Message" i],[aria-label="Message" i],[aria-placeholder="Message" i]), main [contenteditable="true"][role="textbox"]'],
-  'chatgpt.com': ['ChatGPT', '#prompt-textarea'],
+  'chatgpt.com': ['ChatGPT', [
+    ':is(textarea,[contenteditable="true"],[contenteditable="plaintext-only"]):is(#prompt-textarea,#mobile-composer-prompt)',
+    ':is(footer,[role="contentinfo"],form[data-type="unified-composer"]) textarea[name="prompt"]',
+    'form[data-type="unified-composer"] .ProseMirror[contenteditable="true"]'
+  ].join(',')],
   'gemini.google.com': ['Gemini', 'rich-textarea .ql-editor[contenteditable="true"],.ql-editor[aria-label*="prompt" i]'],
   'claude.ai': ['Claude', '[data-testid="chat-input"][contenteditable="true"],div.ProseMirror[contenteditable="true"]']
 }
@@ -23,7 +27,7 @@ const handled = new Set()
 let pending
 const sendSelectors = {
   'muse.ai':'button[aria-label="Send" i],button[aria-label="Send message" i],button[title="Send" i],button[title="Send message" i],button[data-testid="send-button"]',
-  'chatgpt.com':'button[data-testid="send-button"]',
+  'chatgpt.com':'button[data-testid="send-button"],button[type="submit"][aria-label="Send message" i]',
   'gemini.google.com':'button.send-button,button[aria-label="Send message" i]',
   'claude.ai':'button[data-testid="send-button"],button[aria-label="Send message" i]'
 }

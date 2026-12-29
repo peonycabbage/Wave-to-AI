@@ -1,3 +1,6 @@
+## ChatGPT composer recovery
+Real signed-out ChatGPT rendered textarea#mobile-composer-prompt and a submit button labelled Send message, not the previously required prompt-textarea and send-button test ID. Updated adapter verified on the live page: insertion, review, send preparation, duplicate rejection and hidden-tab submit guard. Test draft cleared; no live message sent. Chrome fixtures passed supported-site switching, SPA route and editor replacement, review and auto-send on all four sites. Signed-in threads and live delivery not verified. No Sign-Speak calls.
+
 ## Supported chat switching
 Chrome fixtures switched Muse to ChatGPT and back via a shortcut and tab activation in Live and Batch, retaining the same video track and Live peer. Old destinations are invalidated; new turns require a ready editor. Subsequent turns and End call passed. No provider calls; real signed-in transitions unverified.
 
