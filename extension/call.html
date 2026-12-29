@@ -1,16 +1,30 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wave to AI</title><link rel="stylesheet" href="call.css"></head>
+<title>Wave at AI</title><link rel="stylesheet" href="call.css"><script defer src="theme.js"></script></head>
 <body><main>
-<header><img src="mascot.svg" alt=""><div><h1>wave <span>to AI</span></h1><p>Your favourite AI. Your language.</p></div></header>
-<div class="line"><strong id="site">Find a chat</strong><span id="status" role="status">Connecting</span></div>
+<header><img src="mascot.svg" alt=""><div><h1>Wave <span>at AI</span></h1><p>Your favourite AI. Your language.</p></div>
+<button id="settings" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="themes"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button></header>
+<dialog id="themes" aria-labelledby="theme-title"><form method="dialog">
+<div class="line"><h2 id="theme-title">Settings</h2><button class="soft" aria-label="Close settings">Done</button></div>
+<h3>Theme</h3><div id="choices"></div>
+<details><summary>Privacy</summary>
+<p>Wave uses your camera, never your microphone. Hand movement is detected on your device. During Live signing, video is sent to Sign-Speak for translation, not to the AI website. Batch keeps a short rolling video buffer in memory while waiting for signs. Unused clips are discarded. The local broker converts each recorded clip to MP4, deletes temporary files and uploads it to Sign-Speak.</p>
+<p>The website receives translated text in its message box and may process drafts before you send them. Turn on review to send messages yourself.</p>
+<p>Wave does not save recordings or transcripts. Your theme and review preference stay in Chrome. End call stops the camera.</p></details>
+</form></dialog>
+<label class="mode">Translation mode
+<select id="mode">
+<option value="live">Sign-Speak Live (recommended)</option>
+<option value="batch">Sign-Speak Batch</option>
+</select></label>
+<div class="line"><strong><span id="site">Find a chat</span><span id="activeMode"></span></strong><span id="status" role="status">Connecting</span></div>
 <section><video id="video" muted playsinline autoplay aria-label="Mirrored webcam preview"></video>
 <div id="guide"><svg width="100" height="86" viewBox="0 0 100 86" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 22V6h17M78 6h17v16M5 64v16h17m56 0h17V64"/><circle cx="50" cy="31" r="15"/><path d="M21 71q4-20 29-20t29 20"/></svg>
 <span>Frame your face, hands and upper body</span></div></section>
 <p id="info" aria-live="polite"></p>
 <label for="draft">English translation</label>
 <textarea id="draft" rows="2" readonly placeholder="Your signs will appear here…" maxlength="2000"></textarea>
+<label><input id="review" type="checkbox"> Review before sending</label>
 <button id="start" disabled>Restart camera</button><button id="end" hidden>End call</button>
-<p class="notice">Sign-Speak processes signing video in Live mode. Text goes directly into your chat for review. No microphone.</p>
-<details><summary>Try locally · no API</summary><p>Demo uses your camera locally and example translations, not real ASL recognition.</p><button id="demo" class="soft" disabled>Start offline demo</button></details>
+<p class="notice">Camera only. Powered by Sign-Speak.</p>
 </main><script type="module" src="call.js"></script></body></html>

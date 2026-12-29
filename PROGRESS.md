@@ -1,4 +1,9 @@
-# Wave to AI — 2026-12-27
+# Wave at AI - 0.2.3 | 2026-12-29
+
+Live WebRTC is the default; optional Batch uses local FFmpeg. Both append to the composer and auto-send unless review is selected. No offline demo. User reported real Live translation; Batch diagnostics included both empty and nonempty completions. Accuracy and signed-in delivery across all four sites are not established. Chrome fixtures covered automatic and review flows; offline Batch and detector tests passed again at sync. No new provider calls. Agent mode and signing avatars are proposed only.
+
+## Historical notes (earlier limits, demo and defaults superseded)
+
 
 **0.1.2 camera permission recovery:** Reproduced a blocked sidebar request while camera permission remained at prompt in isolated Chrome without automatic approval. Added an explicit Allow camera in Chrome fallback. Test with simulated camera verified permission tab closure, return to the original chat and active video, plus mocked multi-turn insertion and cleanup. The local broker was still listening. Actual user-side error, physical camera approval and Live transcription remain unconfirmed; no new Live requests made.
 
@@ -10,6 +15,64 @@
 **Current: docked Chrome panel.** Replaces the popup and auto-send controls below. Clicking Wave opens the side panel, starts the camera on a recognized composer and tries Live. No broker configuration is present locally; Preview only keeps the camera on without claiming translation. Final text inserts directly, consecutive turns append only to an untouched Wave draft, and only the user submits on the website. Reload the extension and refresh Muse after updating.
 
 Verified the actual Chrome SIDE_PANEL context, no extra tab/window, simulated camera start, permission denial and release. Two mocked Live turns appended once each in the Muse fixture, left Search untouched and submitted nothing. All four composer fixtures preserved edits. Signed-in Muse and real Live remain unverified.
+
+## 0.2.3 Provider-only interface
+
+Removed Developer tools and simulated translations from the extension. Settings retains themes and privacy. Mock translation is confined to tests.
+
+## 0.2.2 Demo isolation
+
+Exact disclaimer traced to Developer tools, not provider fallback. Old demo label and sample could survive hang-up. Only render the notice inside expanded Developer tools, require both settings and tools open to start, keep samples out of composers and clear them on stop. Provider badge and connection share one selection; ignore stale callbacks. Existing local broker metadata showed real Batch completed once empty and once nonempty; no correlation to a specific panel view. Offline Chrome smoke passed Live failure, Batch recovery, explicit demo isolation, cleanup and four adapters. No new provider calls.
+
+## 0.2.1 Batch capture and recovery
+
+Previous warning meant completed job with blank or non-string text, not a known signing-quality diagnosis. No original video or provider body retained. Split blank completion from malformed result. Added overlapping, independently decodable in-memory pre-roll (450 ms rotation); no Live code, detector or thresholds changed. Empty and isolated failed turns re-arm without reupload. Batch errors no longer trip the Live retry guard.
+
+Synthetic local 960x600 Chrome capture: VP8 WebM 48110 bytes, 52 frames, ~15.5 fps, ~3.36s; H.264 MP4 13143 bytes, 79 frames, 24 fps, ~3.29s. Both decoded with idle, initial 220 ms marker before simulated detection, middle and end markers intact. No private video inspected. Mock Chrome verified empty/success/failed/success then End during upload, one camera, no duplicates, Live regression and four composer fixtures. FFmpeg cleanup and mocked queued job passed. Actual signer retest pending. BATCH_DIAGNOSTICS=yes enables local numerical conversion metadata and non-content completion status only.
+
+## 0.2.0 Batch
+
+Reused standalone recorder, MP4 conversion, authenticated job submission/polling and cancellation without importing the standalone app at runtime. Live remains default. Explicit mode switch between turns reuses the camera. Review and auto-send use the same delivery path. Batch is sequential; pause between clips (20 s, 5 MiB). Broker requires separate free Batch confirmation and FFmpeg. Local test process configured via environment only; no key copied.
+
+Offline Chrome: real MediaRecorder canvas clip, FFmpeg 6.1.1 H.264 MP4, mocked authenticated queued job to completion. Two simulated Batch turns after Live used the original track, review and all four adapters passed. No conversion directories remained. Real local extension-origin Live and Batch health checks returned 204. No provider entitlement inferred from health. Actual signed Batch result pending owner test.
+
+## 0.1.9 Live mode and post-signing timing
+
+Live only: per-call credentials, WebRTC video during signing, same peer across turns. Batch unavailable in the extension and local broker; disabled, no fallback. Provider finals still take precedence. Keep 1350 ms when hands remain visible or text uncertain. Allow earlier stop only after 1050 ms continuously absent, >=3 missing samples and nonempty interim text stable >=350 ms. No minimum signing duration.
+
+Offline Chrome fixtures: last movement to stop 1116/1147 ms vs 1382/1397 ms in prior run. Synthetic stop-to-final 0 ms (real service unknown), final to insertion 1-2 ms and insertion to send acknowledgement 2-8 ms. Early provider final proceeded without a stop. Passed detector, mode badge, manual review, auto-send, duplicate protection, theme, camera release and four editor fixtures. Live timing and accuracy not remeasured. Panel Performance measures contain no transcript or credentials.
+
+## 0.1.8 short signs and review
+
+Removed the 650 ms post-translation discard and six-point average movement gate. Two observations confirm a new pose; wrist and relative fingertip changes accumulate against the last meaningful pose. No fixed utterance length. Keep 1350 ms pause boundary and explicit Live start/stop, accepting provider finals early. Main checkbox uses existing extension-local preference. Auto mode submits the combined composer including existing text; review leaves it editable.
+
+Offline detector checks: idle, one-frame noise, held hand, subtle finger-only movement, consecutive turns and 30 seconds with a natural pause. Chrome fixtures: short turn, duplicate protection, both modes with existing text on four sites, camera cleanup. Real ASL accuracy after this change not measured.
+
+## 0.1.7 simplified panel
+
+Settings contains review preference, Privacy and Developer tools. Simulated demo clearly marked. Isolated Chrome smoke passed: both submission labels, offline demo launch, camera cleanup, mocked multi-turn sending and four adapters. No live calls.
+
+## 0.1.6 Wave at AI - branding and appearance
+
+Original SVG unchanged; exported transparent 16/32/48/128 PNGs for Chrome. The unpacked extension reported the Wave at AI action title and all four icons. Computed body/heading 16/34px. Six themes switched and dark persisted after reload at 260, 320 and 400px with no horizontal overflow. Mocked Chrome call switched to Mint without changing the camera track or closing the peer; two sends, review, release, permission recovery and all four editor fixtures passed. No provider calls. Pinned toolbar appearance not visually inspected.
+
+## 0.1.5 hands-free Live
+
+Owner confirmed real translation on 0.1.4. Live remains one WebRTC connection with a single camera and separate start/stop events. Live now defaults to final-only automatic submission; review preference is local and demos stay manual. No 20-second local cutoff. Stop capture on End call or panel close. Existing draft, changed route, unavailable send control or edited text block automatic submission. Never infer delivery from a click.
+
+Mocked Chrome: two distinct Muse send clicks, duplicate final ignored, third turn left for review, camera released; all four editor fixtures passed duplicate, empty and draft protection. Pause 1350-1401 ms; automatic composer/button 2-6 ms, dispatch 2-3 ms. Mock stop-to-final is not provider latency. Setup fixture deliberately withheld complete ICE and used the 7s fallback. Performance measures in the panel contain timings only. Real signed-in Muse hands-free delivery and live timing pending. No new provider benchmark.
+
+## 0.1.4 WebRTC setup - 2026-12-28
+
+Read-only comparison: standalone and extension both waited for complete ICE gathering before POSTing SDP. Reproduced the 25s pre-exchange timeout with an unresponsive loopback STUN fixture despite host candidates. Now wait for completion or 7s of gathering with candidates; fail explicitly if none. Separate offer, local SDP, ICE, exchange, answer and admission diagnostics. No increase to overall deadline. No changes to provider credentials, STUN/TURN lists, audio/video direction or turn protocol.
+
+Chrome mock suite passed including incomplete gathering, two turns, cleanup and four editors. One authenticated extension Live connection using a simulated camera and fixture page: broker health 204, host/server-reflexive/relay candidates, ICE 701 on a route, stable SDP, connected ICE and peer, channel open at ~10.3s, session admitted (Ready), then ended. No physical signing tested in this check. Earlier user's exact failing route unknown. Await actual two-turn signer and Muse confirmation.
+
+## 0.1.3 local recovery - 2026-12-28
+
+The old preview warning combined broker fetch failures, WebRTC errors and missing error details. The refresh warning meant no content-script reply. Windows reached the WSL listener; that alone did not establish the cause of the earlier failure. Restarted the broker on Windows, verified Chrome POST /health 204 (origin and settings only, no mint). No key copied. Manual reconnect reuses preview, failures back off, concurrent minting rejected; no fixed successful call count. Scoped scripting recovers missing adapters on allowed sites.
+
+Disposable Chrome: pre-existing Muse fixture recovered, simulated camera and permission recovery, five mocked connections, concurrent rejection, two mock turns on one camera, duplicate suppression, release and four editor fixtures passed. Actual provider admission, physical signing and signed-in composer remain pending. Do not equate preview or health with Live.
 
 ## Initial milestone (historical)
 

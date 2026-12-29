@@ -20,26 +20,70 @@ function editor() {
 }
 const read = el => (el.value ?? el.innerText).trim()
 const handled = new Set()
-let previous
-async function insert({id, text, session: expected}) {
+let pending
+const sendSelectors = {
+  'muse.ai':'button[aria-label="Send" i],button[aria-label="Send message" i],button[title="Send" i],button[title="Send message" i],button[data-testid="send-button"]',
+  'chatgpt.com':'button[data-testid="send-button"]',
+  'gemini.google.com':'button.send-button,button[aria-label="Send message" i]',
+  'claude.ai':'button[data-testid="send-button"],button[aria-label="Send message" i]'
+}
+function sendButton(el) {
+  const selector = sendSelectors[location.hostname]
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    const matches = [...parent.querySelectorAll(selector)].filter(b=>b.getClientRects().length && (b.checkVisibility?.() ?? true))
+    if (matches.length) {
+      const [b] = matches
+      return matches.length === 1 && !b.disabled && b.getAttribute('aria-disabled') !== 'true' &&
+        !/stop|cancel|voice|microphone/i.test(b.getAttribute('aria-label') || b.title || '') ? b : null
+    }
+    if (parent.tagName === 'FORM') break
+  }
+}
+function submit(id, expected) {
+  const item = pending
+  if (!item || item.id !== id || expected !== item.session) return 'Nothing pending.'
+  pending = null
+  const {el,text} = item
+  const button = sendButton(el)
+  if (!button || document.hidden || el !== editor() || read(el) !== text)
+    return 'Ready for review'
+  button.click()
+  return 'sent'
+}
+async function insert({id, text, session: expected, auto}, inserted) {
+  if (typeof text !== 'string' || !text.trim()) return 'Nothing to send.'
   if (!id || handled.has(id)) return 'Already handled.'
   handled.add(id)
+  pending = null
   const el = editor()
   if (!el) return 'Open a chat first. Your translation is below.'
-  const before = read(el)
-  if (before && (previous?.editor !== el || previous.session !== expected || previous.text !== before))
-    return 'Draft preserved. Copy the translation below or clear your draft before signing.'
-  if (before) text = before + ' ' + text
   el.focus()
+  const before = el.value ?? el.innerText
+  const suffix = (before && !/\s$/.test(before) ? ' ' : '') + text.trim()
+  text = before + suffix
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, text)
     el.dispatchEvent(new InputEvent('input',{bubbles:true,data:text,inputType:'insertText'}))
   } else if (el.isContentEditable) {
     const selection = getSelection()
     selection.selectAllChildren(el)
-    document.execCommand('insertText', false, text)
+    selection.collapseToEnd()
+    document.execCommand('insertText', false, suffix)
   }
+  text = text.trim()
   if (read(el) !== text) return 'Check the chat field. Nothing was sent.'
-  previous = {editor:el, text, session:expected}
-  return 'Added to ' + site[0] + '. Review and send there.'
+  inserted()
+  if (auto) {
+    // Reactive editors often enable Send on a later render. Never click from a timer.
+    if (!sendButton(el)) await new Promise(resolve=>{
+      const done = () => { observer.disconnect(); clearTimeout(timer); resolve() }
+      const observer = new MutationObserver(()=>{ if (sendButton(el) || read(el)!==text) done() })
+      const timer = setTimeout(done,1200)
+      observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','aria-disabled','aria-label','class']})
+    })
+    if (!sendButton(el)) return 'Ready for review'
+    pending = {id,el,text,session:expected}
+    return 'prepared'
+  }
+  return 'Ready for review'
 }

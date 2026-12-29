@@ -1,11 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Wave to AI",
-  "description": "Your favourite AI. Your language. Sign in ASL and review translated English in your chat.",
-  "version": "0.1.2",
+  "name": "Wave at AI",
+  "description": "Your favourite AI. Your language. Sign in ASL. Send final translations automatically or review first.",
+  "version": "0.2.3",
   "minimum_chrome_version": "116",
   "action": {
-    "default_title": "Wave to AI"
+    "default_title": "Wave at AI",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
   },
   "background": {
     "service_worker": "worker.js"
@@ -36,9 +42,17 @@
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' http://127.0.0.1:8791 https://api.sign-speak.com"
   },
   "permissions": [
-    "sidePanel"
+    "sidePanel",
+    "scripting",
+    "storage"
   ],
   "side_panel": {
     "default_path": "call.html"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
   }
 }

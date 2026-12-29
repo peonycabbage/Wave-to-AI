@@ -42,7 +42,7 @@ async function run(){
   await ctx.route('https://**',route=>{
     const host=new URL(route.request().url()).hostname
     if(!fixtures[host]) return route.abort()
-    return route.fulfill({contentType:'text/html',body:'<style>textarea,div[contenteditable]{width:350px;min-height:50px}</style>'+fixtures[host]+'<button aria-label="Send message" data-testid="send-button" onclick="window.sent=(window.sent||0)+1">Send</button>'})
+    return route.fulfill({contentType:'text/html',body:'<style>textarea,div[contenteditable]{width:350px;min-height:50px}</style>'+fixtures[host]+'<button aria-label="Send message" data-testid="send-button" onclick="window.sent=(window.sent||0)+1;const e=document.querySelector(&quot;textarea,[contenteditable=true]&quot;);(window.messages??=[]).push(e.value??e.innerText);if(e.tagName===&quot;TEXTAREA&quot;)e.value=&quot;&quot;;else e.textContent=&quot;&quot;">Send</button>'})
   })
   await p.goto('https://muse.ai/')
   await p.waitForTimeout(500)
@@ -55,7 +55,7 @@ async function run(){
   assert.equal(await ctx.serviceWorkers()[0].evaluate(async()=> (await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']})).length),1)
   const evaluate=await panelClient(cdp,origin)
   async function wait(fn){
-    for(let i=0;i<100;i++){
+    for(let i=0;i<150;i++){
       if(await evaluate(fn))return
       await p.waitForTimeout(100)
     }
@@ -63,14 +63,23 @@ async function run(){
   }
   await wait(()=>document.querySelector('video').srcObject?.getVideoTracks()[0]?.readyState==='live')
   assert.equal(await p.locator('textarea').count(),0)
-  await evaluate(()=>{ window.firstTrack=document.querySelector('video').srcObject.getVideoTracks()[0] })
+  await evaluate(()=>{
+    window.firstTrack=document.querySelector('video').srcObject.getVideoTracks()[0]
+    // Chrome side-panel targets may bypass Playwright's page routes.
+    const original=window.fetch
+    window.fetch=(url,options)=>String(url).startsWith('chrome-extension:') ?
+      original(url,options) : Promise.reject(Error('offline'))
+  })
   await p.evaluate(()=>document.body.append(window.delayed))
   await wait(()=>document.getElementById('status').textContent==='Preview only')
   assert.ok(await evaluate(()=>window.firstTrack===document.querySelector('video').srcObject.getVideoTracks()[0]))
-  console.log('Camera started before Muse editor; same track after reconnect')
+  assert.match(await evaluate(()=>document.getElementById('info').textContent),/8791/)
+  assert.ok(await evaluate(()=>document.querySelector('#mode').value==='live' && !document.querySelector('#mode option[value=batch]').disabled && !document.querySelector('#activeMode').textContent))
+  assert.equal(await evaluate(()=>document.querySelector('main > label #review').checked),false)
+  assert.ok(await evaluate(()=>!document.querySelector('#developer,#demo,#demoNotice') && !!document.querySelector('dialog details summary')))
+  assert.equal(await evaluate(()=>document.getElementById('start').textContent),'Reconnect Live')
   assert.ok(await evaluate(()=>!!document.querySelector('video').srcObject && !document.querySelector('#insert,#auto')))
-  await evaluate(()=>{window.track=document.querySelector('video').srcObject.getVideoTracks()[0];document.getElementById('end').click()})
-  assert.equal(await evaluate(()=>window.track.readyState),'ended')
+  await evaluate(()=>{window.track=document.querySelector('video').srcObject.getVideoTracks()[0]})
   console.log('Docked panel, automatic camera, preview-only state and release OK')
   const field=p.locator('textarea,[contenteditable=true]')
   const value=()=>field.evaluate(el=>(el.value??el.innerText).trim())
@@ -85,6 +94,17 @@ async function run(){
         window.fetch=(url,options)=>{
           if(String(url)==='http://127.0.0.1:8791/session') return Promise.resolve(Response.json({secret:'fixture',iceServers:[]}))
           if(String(url).includes('api.sign-speak.com')) return Promise.resolve(new Response('answer',{status:201}))
+          if(String(url).endsWith('/batch/health'))return Promise.resolve(new Response(null,{status:204}))
+          if(String(url).endsWith('/batch') && options.body.size>0) {
+            window.uploads=(window.uploads||0)+1
+            if(window.uploads===1)return Promise.resolve(Response.json({text:''}))
+            if(window.uploads===3)return Promise.resolve(Response.json({error:'Failed job'},{status:502}))
+            if(window.uploads===5)return new Promise((_,reject)=>options.signal.addEventListener('abort',()=>{
+              window.cancelled=true
+              reject(Error('ended'))
+            }))
+            return Promise.resolve(Response.json({text:'Batch fixture'}))
+          }
           return fetchLocal(url,options)
         }
         class Channel extends EventTarget {
@@ -96,6 +116,10 @@ async function run(){
               turn++
               this.emit({type:'slr.started',client_event_id:event.event_id})
               this.emit({type:'slr.transcript.delta',item_id:String(turn),text:'Interim'})
+              if(turn===3) setTimeout(()=>{
+                const final={type:'slr.transcript.done',item_id:'3',text:'Signed turn 3'}
+                this.emit(final);this.emit(final)
+              },400)
             }else{
               const done={type:'slr.transcript.done',item_id:String(turn),text:'Signed turn '+turn}
               this.emit(done);this.emit(done)
@@ -104,8 +128,8 @@ async function run(){
           close(){}
         }
         window.RTCPeerConnection=class extends EventTarget {
-          iceGatheringState='complete'
-          localDescription={sdp:'offer'}
+          iceGatheringState='gathering'
+          localDescription={sdp:'a=candidate:fixture'}
           createDataChannel(){return this.channel=new Channel()}
           addTransceiver(){return {sender:{replaceTrack:async()=>{}}}}
           async createOffer(){}
@@ -116,20 +140,67 @@ async function run(){
       })
 
   await evaluate(()=>document.getElementById('start').click())
-  await wait(()=>document.getElementById('status').textContent==='Ready')
-  for(let i=1;i<=2;i++){
+  await wait(()=>document.getElementById('status').textContent==='Ready to sign')
+  assert.equal(await evaluate(async()=>{
+    const track=document.querySelector('video').srcObject.getVideoTracks()[0]
+    document.querySelector('#settings').click()
+    document.querySelector('input[value=mint]').click()
+    document.querySelector('dialog button').click()
+    return document.querySelector('#activeMode').textContent.includes('Live') &&
+      localStorage.getItem('translationMode')==='live' && document.documentElement.dataset.theme==='mint' && track.readyState==='live' &&
+      track===document.querySelector('video').srcObject.getVideoTracks()[0] && !window.peerClosed
+  }),true)
+  for(let i=1;i<=3;i++){
+    if(i===3)await evaluate(()=>document.querySelector('#review').click())
     await evaluate(()=>window.moving=true)
     await wait(()=>document.querySelector('#draft').value==='Interim')
-    await p.waitForTimeout(1000)
+    assert.equal(await p.evaluate(()=>window.sent||0),i-1)
+    await p.waitForTimeout(i===1?100:1000)
     await evaluate(()=>window.moving=false)
-    await wait(()=>document.getElementById('status').textContent==='Ready')
-    assert.equal(await value(),i===1?'Signed turn 1':'Signed turn 1 Signed turn 2')
-    assert.equal(await p.evaluate(()=>window.sent),undefined)
+    if(i===3) await wait(()=>document.getElementById('status').textContent==='Ready for review')
+    else await wait(()=>document.getElementById('status').textContent==='Ready to sign')
+    assert.equal(await value(),i===3?'Signed turn 3':'')
+    assert.equal(await p.evaluate(()=>window.sent),Math.min(i,2))
   }
   assert.equal(await p.locator('input').inputValue(),'')
+  await evaluate(()=>{
+    const mode=document.querySelector('#mode')
+    mode.value='batch'
+    mode.dispatchEvent(new Event('change'))
+  })
+  await wait(()=>document.querySelector('#activeMode').textContent.includes('Batch'))
+  await p.waitForTimeout(1200)
+  assert.equal(await evaluate(()=>window.uploads||0),0)
+  for(let turn=0;turn<5;turn++){
+    await field.fill('')
+    await evaluate(()=>window.moving=true)
+    await wait(()=>document.querySelector('#status').textContent==='Signing')
+    assert.ok(await evaluate(()=>document.querySelector('#mode').disabled))
+    await evaluate(()=>window.moving=false)
+    if(turn===4){
+      await wait(()=>window.uploads===5)
+      break
+    }
+    if(turn%2===0){
+      await wait(()=>document.querySelector('#info').textContent.startsWith('No translation'))
+      assert.equal(await value(),'')
+      assert.equal(await evaluate(()=>document.querySelector('#start').hidden),true)
+      continue
+    }
+    await wait(()=>document.querySelector('#status').dataset.state==='Ready for review')
+    assert.equal(await value(),'Batch fixture')
+    assert.equal(await evaluate(()=>document.querySelector('video').srcObject.getVideoTracks()[0]===window.firstTrack),true)
+  }
+  console.log('Batch: empty, success, failed job, success on same camera')
+  await evaluate(()=>localStorage.removeItem('translationMode'))
   await evaluate(()=>document.getElementById('end').click())
   assert.equal(await evaluate(()=>window.peerClosed),true)
-  console.log('Two Live fixture turns appended to Muse without a send, duplicate final ignored')
+  assert.equal(await evaluate(()=>window.cancelled && window.uploads===5),true)
+  assert.equal(await evaluate(()=>window.track===window.firstTrack && window.track.readyState==='ended'),true)
+  assert.equal(await evaluate(()=>localStorage.getItem('review')),'true')
+  assert.deepEqual(await p.evaluate(()=>window.messages),['Signed turn 1','Signed turn 2'])
+  console.log('Two auto sends, review turn, duplicate protection and release OK')
+  console.log(await evaluate(()=>performance.getEntriesByType('measure').filter(e=>e.name.startsWith('Wave')).map(e=>[e.name,Math.round(e.duration)])))
   await evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};document.getElementById('start').click()})
   await wait(()=>document.getElementById('info').textContent.includes('Camera blocked'))
   assert.equal(await evaluate(()=>document.getElementById('start').textContent),'Allow camera in Chrome')
@@ -146,18 +217,27 @@ async function run(){
     await p.waitForTimeout(450)
     await evaluate(async()=>{
       const [tab]=await chrome.tabs.query({currentWindow:true,active:true})
-      window.sendDraft=async(id,text)=>{
+      window.sendDraft=async(id,text,auto=false)=>{
         const {session}=await chrome.tabs.sendMessage(tab.id,{type:'probe'})
-        return chrome.tabs.sendMessage(tab.id,{type:'insert',session,id,text})
+        const result=await chrome.tabs.sendMessage(tab.id,{type:'insert',session,id,text,auto})
+        return result==='prepared'?chrome.tabs.sendMessage(tab.id,{type:'submit',session,id}):result
       }
     })
     await evaluate(()=>sendDraft('first','Test & one'))
     assert.equal(await value(),'Test & one')
     assert.equal(await evaluate(()=>sendDraft('first','Test & one')),'Already handled.')
     await field.fill('My edits')
-    assert.match(await evaluate(()=>sendDraft('next','Another')),/Draft preserved/)
-    assert.equal(await value(),'My edits')
+    assert.equal(await evaluate(()=>sendDraft('next','Another')),'Ready for review')
+    assert.equal(await value(),'My edits Another')
     assert.equal(await p.evaluate(()=>window.sent),undefined)
+    await evaluate(()=>sendDraft('auto-draft','Next',true))
+    assert.deepEqual(await p.evaluate(()=>window.messages),['My edits Another Next'])
+    await field.fill('')
+    await evaluate(()=>sendDraft('empty',' ',true))
+    assert.equal(await p.evaluate(()=>window.sent),1)
+    await evaluate(()=>sendDraft('auto','Final message',true))
+    await evaluate(()=>sendDraft('auto','Final message',true))
+    assert.deepEqual(await p.evaluate(()=>window.messages),['My edits Another Next','Final message'])
     console.log(host,'OK')
   }
  }finally{await ctx.close()}
