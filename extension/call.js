@@ -31,6 +31,7 @@ function state(name, detail) {
   if (detail != null) $('info').textContent = detail
 }
 function buttons() {
+  $('welcome').hidden = !!current
   mode.disabled = !!(busy || current?.turn || current?.pending)
   $('start').textContent = blocked ? 'Allow camera in Chrome' : 'Restart camera'
   if (current?.preview) $('start').textContent = 'Reconnect '+current.pipeline

@@ -1,3 +1,7 @@
+# Wave at AI - Quick Start | 2026-12-29
+
+Idle panel shows platform links and signing instructions. Chrome smoke tests with mocked providers verified link destinations and new-tab targets, hidden welcome during preview-only, Live and Batch, restoration on hang-up, and four site fixtures. No live requests. Textareas and contenteditable editors remain scoped to supported hosts; arbitrary sites are not supported. Live default and stored selection unchanged.
+
 # Wave at AI - 0.2.3 | 2026-12-29
 
 Live WebRTC is the default; optional Batch uses local FFmpeg. Both append to the composer and auto-send unless review is selected. No offline demo. User reported real Live translation; Batch diagnostics included both empty and nonempty completions. Accuracy and signed-in delivery across all four sites are not established. Chrome fixtures covered automatic and review flows; offline Batch and detector tests passed again at sync. No new provider calls. Agent mode and signing avatars are proposed only.

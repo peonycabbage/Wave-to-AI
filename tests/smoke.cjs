@@ -54,6 +54,7 @@ async function run(){
   assert.equal(ctx.pages().length,count)
   assert.equal(await ctx.serviceWorkers()[0].evaluate(async()=> (await chrome.runtime.getContexts({contextTypes:['SIDE_PANEL']})).length),1)
   const evaluate=await panelClient(cdp,origin)
+  const welcomeVisible=()=>evaluate(()=>document.querySelector('#welcome').getClientRects().length>0)
   async function wait(fn){
     for(let i=0;i<150;i++){
       if(await evaluate(fn))return
@@ -72,6 +73,7 @@ async function run(){
   })
   await p.evaluate(()=>document.body.append(window.delayed))
   await wait(()=>document.getElementById('status').textContent==='Preview only')
+  assert.equal(await welcomeVisible(),false)
   assert.ok(await evaluate(()=>window.firstTrack===document.querySelector('video').srcObject.getVideoTracks()[0]))
   assert.match(await evaluate(()=>document.getElementById('info').textContent),/8791/)
   assert.ok(await evaluate(()=>document.querySelector('#mode').value==='live' && !document.querySelector('#mode option[value=batch]').disabled && !document.querySelector('#activeMode').textContent))
@@ -141,6 +143,7 @@ async function run(){
 
   await evaluate(()=>document.getElementById('start').click())
   await wait(()=>document.getElementById('status').textContent==='Ready to sign')
+  assert.equal(await welcomeVisible(),false)
   assert.equal(await evaluate(async()=>{
     const track=document.querySelector('video').srcObject.getVideoTracks()[0]
     document.querySelector('#settings').click()
@@ -169,6 +172,7 @@ async function run(){
     mode.dispatchEvent(new Event('change'))
   })
   await wait(()=>document.querySelector('#activeMode').textContent.includes('Batch'))
+  assert.equal(await welcomeVisible(),false)
   await p.waitForTimeout(1200)
   assert.equal(await evaluate(()=>window.uploads||0),0)
   for(let turn=0;turn<5;turn++){
@@ -194,6 +198,11 @@ async function run(){
   console.log('Batch: empty, success, failed job, success on same camera')
   await evaluate(()=>localStorage.removeItem('translationMode'))
   await evaluate(()=>document.getElementById('end').click())
+  assert.equal(await welcomeVisible(),true)
+  assert.deepEqual(await evaluate(()=>Array.from(document.querySelectorAll('#welcome a'),a=>[a.textContent,a.href,a.target])),[
+    ['Muse','https://muse.ai/','_blank'],['ChatGPT','https://chatgpt.com/','_blank'],
+    ['Gemini','https://gemini.google.com/','_blank'],['Claude','https://claude.ai/','_blank']
+  ])
   assert.equal(await evaluate(()=>window.peerClosed),true)
   assert.equal(await evaluate(()=>window.cancelled && window.uploads===5),true)
   assert.equal(await evaluate(()=>window.track===window.firstTrack && window.track.readyState==='ended'),true)
@@ -211,6 +220,7 @@ async function run(){
   await wait(()=>document.querySelector('video').srcObject?.getVideoTracks()[0]?.readyState==='live')
   assert.equal(grant.isClosed(),true)
   await evaluate(()=>document.getElementById('end').click())
+  assert.equal(await welcomeVisible(),true)
   console.log('Permission recovery returned to the original chat with a live camera track')
   for(const host of Object.keys(fixtures)){
     await p.goto('https://'+host+'/')
