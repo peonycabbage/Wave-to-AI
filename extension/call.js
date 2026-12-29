@@ -103,11 +103,13 @@ async function probe() {
   }
   target = found
   if (found) { repaired = undefined; $('site').textContent = found.site }
-  if (current?.switching && !current.preview) {
+  // A tab can bind before admission or while the previous turn finishes.
+  // Never overwrite that operation's status or consume the switch prematurely.
+  if (current?.switching && current.admitted && !current.turn && !current.pending && !busy) {
     if (!found?.ready) state('Camera on','Waiting for the new chat textbox.')
     else {
       current.switching = false
-      if (current.admitted && !current.turn && !current.pending && !busy) state('Ready','Sign naturally, then pause for a translation.')
+      state('Ready','Sign naturally, then pause for a translation.')
     }
   }
   if (current?.waiting && found?.ready) current.waiting()
@@ -255,7 +257,9 @@ async function start() {
     call.tracker = tracker
     function ready() {
       call.admitted = true
-      state('Ready','Sign naturally, then pause for a translation.')
+      call.switching = !target?.ready
+      if (call.switching) state('Camera on','Waiting for the new chat textbox.')
+      else state('Ready','Sign naturally, then pause for a translation.')
       watch(call)
     }
     function connect() {
@@ -304,6 +308,10 @@ $('start').onclick = async () => {
   probe()
 }
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if (msg.type === 'adapter-loaded' && sender.tab?.id === tab && sender.frameId === 0) {
+    probe()
+    return
+  }
   if (msg.type !== 'camera-granted' || sender.tab?.id !== permissionTab ||
       sender.url !== chrome.runtime.getURL('permission.html')) return
   blocked = false

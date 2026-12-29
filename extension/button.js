@@ -38,3 +38,5 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     return true
   }
 })
+// A new tab may have been probed before this listener existed.
+chrome.runtime.sendMessage({type:'adapter-loaded'}).catch(()=>{})

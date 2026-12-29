@@ -146,13 +146,23 @@ async function run(){
           addTransceiver(){return {sender:{replaceTrack:async()=>{}}}}
           async createOffer(){}
           async setLocalDescription(){}
-          async setRemoteDescription(){this.channel.emit({type:'session.admitted'})}
+          async setRemoteDescription(){window.admit=()=>this.channel.emit({type:'session.admitted'})}
           close(){window.peerClosed=true}
         }
       })
 
   await evaluate(()=>document.getElementById('start').click())
+  await wait(()=>!!window.admit)
+  const openingChat=ctx.waitForEvent('page')
+  await evaluate(()=>document.querySelector('#shortcuts a[href="https://chatgpt.com/"]').click())
+  const early=await openingChat
+  await wait(()=>document.querySelector('#site').textContent==='ChatGPT')
+  assert.equal(await evaluate(()=>document.querySelector('#status').textContent),'Connecting')
+  await evaluate(()=>window.admit())
   await wait(()=>document.getElementById('status').textContent==='Ready to sign')
+  await p.bringToFront()
+  await wait(()=>document.querySelector('#site').textContent==='Muse')
+  await early.close()
   assert.equal(await welcomeVisible(),false)
   assert.equal(await evaluate(async()=>{
     const track=document.querySelector('video').srcObject.getVideoTracks()[0]

@@ -1,3 +1,6 @@
+## Composer handoff during admission
+Chrome 0.2.3 extension trace: early ChatGPT probes had no listener, then the real signed-out mobile composer replied ready. Switching before provider admission could overwrite Connecting with a waiting notice and consume the switch too early. Notify the panel on adapter load and reconcile readiness at admission. Verified in headed Chrome with offline provider, synthetic camera and Muse fixture to real ChatGPT and back: Connecting, Ready, visible unsent review draft (cleared), same track on return. Direct ChatGPT probe succeeded. Four-site smoke passed. Signed-in Muse round trip and persistent failure in the original profile not verified. No trace data retained.
+
 ## ChatGPT composer recovery
 Real signed-out ChatGPT rendered textarea#mobile-composer-prompt and a submit button labelled Send message, not the previously required prompt-textarea and send-button test ID. Updated adapter verified on the live page: insertion, review, send preparation, duplicate rejection and hidden-tab submit guard. Test draft cleared; no live message sent. Chrome fixtures passed supported-site switching, SPA route and editor replacement, review and auto-send on all four sites. Signed-in threads and live delivery not verified. No Sign-Speak calls.
 
