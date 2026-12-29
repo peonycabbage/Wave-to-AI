@@ -1,3 +1,4 @@
+import {broker} from './broker.js'
 import {preRoll,MAX_CLIP_MS} from './recorder.js'
 
 export function connectBatch({stream,onStatus}) {
@@ -5,7 +6,7 @@ export function connectBatch({stream,onStatus}) {
   const {signal} = controller
   let buffer, recording, timer, failures = 0
   async function request(path,body) {
-    const response = await fetch('http://127.0.0.1:8791/batch'+path,{
+    const response = await broker('/batch'+path,{
       method:'POST',body,redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(path?8000:75000)])
     }).catch(()=>{throw Error('Cannot reach the Batch broker.')})
     if (response.status === 204 && path) return

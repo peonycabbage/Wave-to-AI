@@ -1,3 +1,11 @@
+## Hosted judge build 0.3.0 - preparation only
+
+No deployment, trial activation, private link or real credentials provisioned. Source checkout stays local. A fixed public manifest key, HTTPS-only generated judge transport, mascot access screen, trusted token storage, backend gate, Dockerfile and allowlisted ZIP packager are prepared. Existing local diagnostic files are excluded.
+
+Verified: extracted preview in fresh Chrome and after restart, invalid/valid code and Enter, token revocation, origin/HTTPS checks, expiry, rotation, throttling and protected endpoints. Chrome HTTPS interception was local, not Railway. A local production-mode HTTP listener with synthetic forwarded headers rejected anonymous requests on all four routes. Mocked ZIP smoke covered Live and Batch, subsequent turns, failures, review, auto-send, permission recovery, release and four site fixtures. No live provider calls. No Docker executable here; image build and actual hosted operation with PC off remain unverified.
+
+Local Node idle RSS 48 MiB. A synthetic four-second 960x600 15 fps WebM (121530 bytes) became 607432 bytes H.264 in 2.016 s; FFmpeg peak RAM not measured. Allow 1 GB and up to 2 vCPU for trial headroom; one conversion at a time. No persistent disk, temporary input <=5 MiB plus MP4. Batch uses base64 upstream (~0.81 MB for this sample); Live video and SDP go directly to Sign-Speak. Estimate for eight days through Jan 5 at 0.1 GB average RAM, 0.02 CPU and 1 GB egress: ~$0.42, not measured credit usage. See [Railway trial](https://docs.railway.com/pricing/free-plan) and [rates](https://docs.railway.com/pricing/plans). Confirm full network access, expiry, credit, Docker runtime and provider entitlements before judging.
+
 ## 0.2.4 - Signed-in ChatGPT composer
 Owner diagnostic: responsive adapter replied false; one visible editable labelled ProseMirror had no prompt ID and matched no selector. Accept uniquely identified Ask ChatGPT / Ask anything editors without requiring a form or ID. Chrome fixtures passed offline signed review insertion, same-track return to Muse, duplicate/disabled field rejection, SPA replacement and all four adapters. Post-update signed-in verification pending. No live messages or translation calls.
 

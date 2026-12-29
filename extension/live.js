@@ -1,11 +1,12 @@
+import {broker,remote} from './broker.js'
 async function credentials(signal) {
   let response
   try {
-    response = await fetch('http://127.0.0.1:8791/session',{method:'POST',signal,redirect:'error'})
+    response = await broker('/session',{method:'POST',signal,redirect:'error'})
   } catch {
-    throw Error('Cannot reach 127.0.0.1:8791. Check the broker and Chrome local network access, then reconnect.')
+    throw Error(remote?'Cannot reach Wave. Check your connection and reconnect.':'Cannot reach 127.0.0.1:8791. Check the broker and Chrome local network access, then reconnect.')
   }
-  const result = await response.json().catch(()=>{throw Error('Unexpected response on port 8791. Check which server is running.')})
+  const result = await response.json().catch(()=>{throw Error(remote?'Unexpected Wave response.':'Unexpected response on port 8791. Check which server is running.')})
   if (!response.ok) throw Error(result.error)
   return result
 }

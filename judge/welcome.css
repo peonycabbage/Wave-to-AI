@@ -1,0 +1,6 @@
+#access{max-width:24rem;margin:auto;text-align:center;padding:clamp(1rem,9vh,5rem) 1.2rem}
+#access img{width:7rem}
+#access h1{font-size:1.75rem;text-wrap:balance}
+#access label{margin:1.75rem 0 .4rem}
+#access input{width:100%;height:auto;padding:.85rem;border:1px solid var(--line);border-radius:1rem;background:var(--raised);font:inherit;color:var(--ink);margin-bottom:.8rem}
+#access [role=status]{margin-top:.8rem}
