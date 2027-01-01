@@ -12,7 +12,7 @@ Wave at AI brings American Sign Language (ASL) into the AI chat you already use.
 
 ## Hackathon demo
 
-**Demo video:** coming soon. These captures show the actual packaged extension in a clean Chrome profile, before code entry and after authentication without a supported site selected.
+**Demo video:** [Watch the 1:23 Wave at AI demo](https://www.youtube.com/watch?v=q-tonO590FY). These captures show the actual packaged extension in a clean Chrome profile, before code entry and after authentication without a supported site selected.
 
 <p><img src="docs/welcome.png" alt="Wave welcome screen with an empty judge code field and Get started button" width="285"> <img src="docs/quick-start.png" alt="Idle panel with assistant shortcuts, Quick Start, Live selector and review checkbox" width="285"></p>
 
